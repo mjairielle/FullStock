@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Stock Registry | FullStock</title>
+  {% include 'partials/_head.html' %}
+</head>
+<body class="ib-app-shell">
+
+  {% include 'partials/_nav.html' %}
+
+  <!-- Main Operational Content -->
+  <div class="flex-1 flex flex-col overflow-auto min-w-0">
+
+    <!-- Page Header (Single primary CTA button) -->
+    <header class="px-6 py-4 flex items-center justify-between flex-wrap gap-4 shrink-0"
+      style="background-color: var(--bg-cell); border-bottom: 1px solid var(--border-grid);">
+      <div>
+        <h1 class="ib-macro-title">Stock Registry</h1>
+        <p class="ib-body-copy m-0 mt-0.5" style="color: var(--fg-muted);">Complete SKU catalog, barcode lookup, and inventory transactions</p>
+      </div>
+      <div>
+        <a href="/add-item" class="ib-btn-primary">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>Add or restock item</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Barcode Scanner Module -->
+    <div id="scanner-container" class="hidden mx-6 mt-4 ib-frame p-4 max-w-md" style="box-shadow: var(--shadow-card);">
+      <div class="flex items-center justify-between pb-2.5 mb-3" style="border-bottom: 1px solid var(--border-subtle);">
+        <h2 class="ib-section-title">Optical Barcode Scanner</h2>
+        <button id="closeScanBtn" type="button" class="ib-btn-secondary" style="padding: 4px 10px;">Close</button>
+      </div>
+      <div id="reader" style="width:100%;"></div>
+    </div>
+
+    <main class="flex-1 px-6 py-5 flex flex-col gap-4 min-h-0">
+
+      <!-- Filter / Sort / Search Toolbar -->
+      <div class="flex items-center justify-between gap-3 flex-wrap shrink-0">
+        <div class="flex items-center gap-2.5 flex-wrap">
+
+          <!-- Search Input -->
+          <div class="relative flex items-center">
+            <svg class="w-4 h-4 absolute left-3 pointer-events-none" style="color: var(--fg-muted);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input type="text" id="searchInput" placeholder="Search product, SKU, or category..."
+              class="ib-input" style="width: 260px; padding-left: 34px;">
+          </div>
+
+          <!-- Status Filter -->
+          <select id="filterStatus" aria-label="Filter by status" class="ib-input cursor-pointer" style="width: auto; min-width: 150px;">
+            <option value="">All statuses</option>
+            <option value="critical">Critical</option>
+            <option value="warning">Low stock</option>
+            <option value="info">Notice</option>
+            <option value="ok">Healthy</option>
+          </select>
+
+          <!-- Sort Selector -->
+          <select id="sortBy" aria-label="Sort items" class="ib-input cursor-pointer" style="width: auto; min-width: 175px;">
+            <option value="severity">Sort: Priority</option>
+            <option value="name">Sort: Name (A to Z)</option>
+            <option value="qty_asc">Sort: Quantity (Low to High)</option>
+            <option value="qty_desc">Sort: Quantity (High to Low)</option>
+            <option value="cost_desc">Sort: Unit Cost (High to Low)</option>
+          </select>
+
+          <button id="scanBtn" type="button" class="ib-btn-secondary">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9V5h6M3 15v4h6m6-14h6v4m0 6v4h-6M8 12h.01M12 12h4"/>
+            </svg>
+            <span>Scan barcode</span>
+          </button>
+
+        </div>
+
+        <output id="rowCount" class="ib-mono" style="color: var(--fg-muted);">Showing 0 items</output>
+      </div>
+
+      <!-- Master SKU Registry Table -->
+      <div class="ib-frame overflow-hidden flex-1 flex flex-col min-h-0" style="box-shadow: var(--shadow-card);">
+        <div class="overflow-auto flex-1">
+          <table class="ib-table">
+            <thead class="sticky top-0 z-10">
+              <tr>
+                <th class="text-left">Product &amp; SKU</th>
+                <th class="text-left">Category</th>
+                <th class="text-right">Unit Cost</th>
+                <th class="text-right">On Hand</th>
+                <th class="text-right">Reorder Point</th>
+                <th class="text-right">Coverage</th>
+                <th class="text-right">14d Velocity</th>
+                <th class="text-center">Status</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="stocksBody">
+              <tr><td colspan="9" class="py-10 text-center ib-body-copy" style="color: var(--fg-muted);">Loading stock registry...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Bottom Summary Bar -->
+        <div class="px-5 py-3 flex items-center justify-between gap-6 shrink-0 flex-wrap ib-mono"
+          style="background-color: var(--bg-row-alt); border-top: 1px solid var(--border-subtle);">
+          <div class="flex items-center gap-6 flex-wrap">
+            <div class="flex items-center gap-2">
+              <span style="color: var(--fg-muted);">Total valuation:</span>
+              <output id="stat-valuation" class="ib-data-num font-semibold" style="color: var(--fg-ink);">$0.00</output>
+            </div>
+            <div class="flex items-center gap-2">
+              <span style="color: var(--fg-muted);">Low stock items:</span>
+              <output id="stat-low" class="ib-data-num font-semibold" style="color: var(--accent-hazard);">0</output>
+            </div>
+            <div class="flex items-center gap-2">
+              <span style="color: var(--fg-muted);">Total SKUs:</span>
+              <output id="stat-total" class="ib-data-num font-semibold" style="color: var(--fg-ink);">0</output>
+            </div>
+          </div>
+          <span class="hidden md:inline" style="color: var(--fg-muted);">Automated EOQ &amp; Reorder Point Engine</span>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Minimalist Edit SKU Modal -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 backdrop-blur-[2px]" style="background-color: rgba(11, 17, 30, 0.48);" onclick="closeEditModal()"></div>
+    <div class="relative ib-frame w-full max-w-md overflow-hidden" style="box-shadow: var(--shadow-float);">
+      <div class="ib-panel-header">
+        <h3 class="ib-section-title" id="modal-title">Edit Item Details</h3>
+        <button onclick="closeEditModal()" type="button" class="ib-btn-secondary" style="padding: 4px 9px;" aria-label="Close modal">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <input type="hidden" id="edit_sku_id">
+        <div>
+          <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Product name</label>
+          <input type="text" id="edit_product_name" class="ib-input">
+        </div>
+        <div>
+          <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Category</label>
+          <input type="text" id="edit_category" class="ib-input">
+        </div>
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Unit cost ($)</label>
+            <input type="number" step="0.01" min="0" id="edit_unit_cost" class="ib-input ib-data-num">
+          </div>
+          <div>
+            <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Quantity on hand</label>
+            <input type="number" min="0" id="edit_qty" class="ib-input ib-data-num">
+          </div>
+        </div>
+        <div id="edit-error" class="hidden p-3 rounded-md ib-mono"
+             style="background-color: var(--accent-hazard-bg); border: 1px solid rgba(185, 28, 28, 0.28); color: var(--accent-hazard);"></div>
+      </div>
+      <div class="px-5 py-3.5 flex gap-2.5 justify-end" style="background-color: var(--bg-row-alt); border-top: 1px solid var(--border-subtle);">
+        <button onclick="closeEditModal()" type="button" class="ib-btn-secondary">Cancel</button>
+        <button onclick="submitEdit()" type="button" class="ib-btn-primary">Save changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allStocks = [];
+    let stockById = new Map();
+    let html5QrcodeScanner = null;
+
+    function updateStats() {
+      let totalVal = 0;
+      let lowCnt = 0;
+      for (const s of allStocks) {
+        totalVal += (s.qty_on_hand || 0) * (s.unit_cost || 0);
+        if (s.severity === 'critical' || s.severity === 'warning') lowCnt++;
+      }
+      document.getElementById('stat-valuation').textContent = formatMoney(totalVal);
+      document.getElementById('stat-low').textContent = lowCnt;
+      document.getElementById('stat-total').textContent = allStocks.length;
+    }
+
+    async function fetchStocks() {
+      try {
+        const res = await fetch('/api/stocks');
+        allStocks = await res.json();
+        stockById = new Map(allStocks.map(s => [s.sku_id, s]));
+        updateStats();
+        applyFilters();
+      } catch (e) { console.error('Failed to fetch stocks', e); }
+    }
+
+    function applyFilters() {
+      const term   = document.getElementById('searchInput').value.toLowerCase();
+      const status = document.getElementById('filterStatus').value;
+      const sort   = document.getElementById('sortBy').value;
+
+      let filtered = allStocks.filter(s => {
+        const matchSearch = !term ||
+          (s.product_name || '').toLowerCase().includes(term) ||
+          (s.category     || '').toLowerCase().includes(term) ||
+          (s.sku_id       || '').toLowerCase().includes(term);
+        const matchStatus = !status || s.severity === status;
+        return matchSearch && matchStatus;
+      });
+
+      filtered.sort((a, b) => {
+        switch (sort) {
+          case 'name':      return (a.product_name || '').localeCompare(b.product_name || '');
+          case 'qty_asc':   return (a.qty_on_hand ?? 0) - (b.qty_on_hand ?? 0);
+          case 'qty_desc':  return (b.qty_on_hand ?? 0) - (a.qty_on_hand ?? 0);
+          case 'cost_desc': return (b.unit_cost ?? 0) - (a.unit_cost ?? 0);
+          default:          return (SEV_ORDER[a.severity] ?? 4) - (SEV_ORDER[b.severity] ?? 4);
+        }
+      });
+
+      renderStocks(filtered);
+    }
+
+    function renderStocks(stocks) {
+      const tbody = document.getElementById('stocksBody');
+
+      if (!stocks.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center ib-body-copy" style="color: var(--fg-muted);">No matching SKU records found. Try adjusting your search or status filter.</td></tr>`;
+      } else {
+        tbody.innerHTML = stocks.map((s) => {
+          const trendPfx = s.trend_14d > 0 ? '+' : '';
+          return `
+          <tr>
+            <td>
+              <p class="font-semibold m-0" style="color: var(--fg-ink);">${sanitize(s.product_name)}</p>
+              <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">${sanitize(s.sku_id)}</p>
+            </td>
+            <td class="ib-mono" style="color: var(--fg-secondary);">${sanitize(s.category) || 'Uncategorized'}</td>
+            <td class="text-right ib-data-num">$${(s.unit_cost || 0).toFixed(2)}</td>
+            <td class="text-right ib-data-num font-semibold">${s.qty_on_hand}</td>
+            <td class="text-right ib-data-num" style="color: var(--fg-muted);">${s.rop ?? 0}</td>
+            <td class="text-right ib-data-num" style="color: var(--fg-muted);">${(s.days_of_cover === undefined || s.days_of_cover === 999) ? 'N/A' : s.days_of_cover + 'd'}</td>
+            <td class="text-right ib-data-num" style="${trendStyle(s.trend_14d)}">${trendPfx}${s.trend_14d !== undefined ? s.trend_14d + '%' : '0%'}</td>
+            <td class="text-center">${SEV_BADGE[s.severity] ?? SEV_BADGE.info}</td>
+            <td class="text-right">
+              <div class="relative inline-block" data-kebab>
+                <button onclick="toggleKebab(this)" type="button" class="ib-btn-secondary" style="padding: 5px 10px;">
+                  <span>Actions</span>
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </button>
+                <div class="kebab-menu hidden fixed z-40 ib-frame w-44 p-1.5" style="box-shadow: var(--shadow-float);">
+                  <button onclick="promptSell('${s.sku_id}')" type="button" class="ib-menu-item">Record sale</button>
+                  <button onclick="promptRestock('${s.sku_id}')" type="button" class="ib-menu-item">Restock item</button>
+                  <button onclick="openEditModal('${s.sku_id}')" type="button" class="ib-menu-item">Edit details</button>
+                  <div class="my-1" style="height: 1px; background-color: var(--border-subtle);"></div>
+                  <button onclick="deleteSku('${s.sku_id}')" type="button" class="ib-menu-item-danger">Delete item</button>
+                </div>
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      document.getElementById('rowCount').textContent =
+        `Showing ${stocks.length} of ${allStocks.length} items`;
+    }
+
+    function closeAllKebabs() {
+      document.querySelectorAll('.kebab-menu').forEach(m => m.classList.add('hidden'));
+    }
+
+    function toggleKebab(btn) {
+      const menu = btn.nextElementSibling;
+      const wasHidden = menu.classList.contains('hidden');
+      closeAllKebabs();
+      if (!wasHidden) return;
+      menu.classList.remove('hidden');
+      const rect = btn.getBoundingClientRect();
+      const menuW = menu.offsetWidth || 176;
+      const menuH = menu.offsetHeight || 160;
+      const openUp = (window.innerHeight - rect.bottom) < Math.max(180, menuH + 12) && rect.top > menuH;
+      menu.style.left = Math.max(8, Math.min(window.innerWidth - menuW - 8, rect.right - menuW)) + 'px';
+      menu.style.top = (openUp ? rect.top - menuH - 4 : rect.bottom + 4) + 'px';
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('[data-kebab]')) closeAllKebabs();
+    });
+
+    async function _postSkuAction(url, payload) {
+      const data = await postJson(url, payload);
+      if (data.status === 'ok') {
+        await fetchStocks();
+        return null;
+      }
+      return data.error || 'Operation failed.';
+    }
+
+    function promptSell(skuId) {
+      closeAllKebabs();
+      const s = stockById.get(skuId);
+      const qtyOnHand = s ? (s.qty_on_hand ?? 0) : 0;
+      const name = s ? `${s.product_name} (${skuId})` : skuId;
+      if (qtyOnHand <= 0) {
+        showActionModal({
+          title: 'Record sale',
+          subtitle: `${name} · Available on hand: 0`,
+          confirmLabel: 'Close',
+          initialError: 'No stock available to sell.',
+          onSubmit: () => null
+        });
+        return;
+      }
+      showActionModal({
+        title: 'Record sale',
+        subtitle: `${name} · Available on hand: ${qtyOnHand}`,
+        inputLabel: 'Quantity sold',
+        min: 1,
+        max: qtyOnHand,
+        confirmLabel: 'Record sale',
+        onSubmit: qty => _postSkuAction('/api/sku/sell', {
+          sku_id: skuId,
+          qty_to_sell: qty
+        })
+      });
+    }
+
+    function promptRestock(skuId) {
+      closeAllKebabs();
+      const s = stockById.get(skuId);
+      const qtyOnHand = s ? (s.qty_on_hand ?? 0) : 0;
+      const name = s ? `${s.product_name} (${skuId})` : skuId;
+      showActionModal({
+        title: 'Restock item',
+        subtitle: `${name} · Current on hand: ${qtyOnHand}`,
+        inputLabel: 'Quantity to add',
+        min: 1,
+        confirmLabel: 'Confirm restock',
+        onSubmit: qty => _postSkuAction('/api/sku/restock', {
+          sku_id: skuId,
+          qty_to_add: qty
+        })
+      });
+    }
+
+    function deleteSku(skuId) {
+      closeAllKebabs();
+      const s = stockById.get(skuId);
+      const name = s ? `${s.product_name} (${skuId})` : skuId;
+      showActionModal({
+        title: 'Delete item record',
+        subtitle: `Permanently remove ${name} from this store? This action cannot be undone.`,
+        confirmLabel: 'Delete item',
+        danger: true,
+        onSubmit: () => _postSkuAction('/api/sku/delete', { sku_id: skuId })
+      });
+    }
+
+    function openEditModal(skuId) {
+      closeAllKebabs();
+      const s = stockById.get(skuId);
+      if (!s) return;
+      document.getElementById('edit_sku_id').value       = s.sku_id;
+      document.getElementById('edit_product_name').value = s.product_name;
+      document.getElementById('edit_category').value     = s.category || '';
+      document.getElementById('edit_unit_cost').value    = s.unit_cost || 0;
+      document.getElementById('edit_qty').value          = s.qty_on_hand;
+      const errEl = document.getElementById('edit-error');
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.add('hidden');
+    }
+
+    async function submitEdit() {
+      const errEl = document.getElementById('edit-error');
+      errEl.classList.add('hidden');
+      const payload = {
+        sku_id:       document.getElementById('edit_sku_id').value,
+        product_name: document.getElementById('edit_product_name').value,
+        category:     document.getElementById('edit_category').value,
+        unit_cost:    parseFloat(document.getElementById('edit_unit_cost').value),
+        qty_on_hand:  parseInt(document.getElementById('edit_qty').value, 10)
+      };
+      try {
+        const data = await postJson('/api/sku/update', payload);
+        if (data.status === 'ok') { closeEditModal(); fetchStocks(); }
+        else {
+          errEl.textContent = 'Update failed: ' + (data.error || 'Unknown error');
+          errEl.classList.remove('hidden');
+        }
+      } catch {
+        errEl.textContent = 'Error updating SKU.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    let _searchTimer = null;
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(_searchTimer);
+      _searchTimer = setTimeout(applyFilters, 120);
+    });
+    document.getElementById('filterStatus').addEventListener('change', applyFilters);
+    document.getElementById('sortBy').addEventListener('change', applyFilters);
+    document.getElementById('stocksBody').closest('.overflow-auto').addEventListener('scroll', closeAllKebabs, { passive: true });
+    window.addEventListener('resize', closeAllKebabs);
+
+    document.getElementById('scanBtn').addEventListener('click', async () => {
+      const container = document.getElementById('scanner-container');
+      container.classList.remove('hidden');
+      try {
+        await loadHtml5Qrcode();
+      } catch (err) {
+        container.classList.add('hidden');
+        console.error(err);
+        return;
+      }
+      if (!html5QrcodeScanner) {
+        html5QrcodeScanner = new Html5QrcodeScanner('reader', { fps: 10, qrbox: { width: 250, height: 250 } }, false);
+        html5QrcodeScanner.render(
+          (decodedText) => {
+            const input = document.getElementById('searchInput');
+            input.value = decodedText;
+            applyFilters();
+            document.getElementById('closeScanBtn').click();
+          },
+          () => {}
+        );
+      }
+    });
+
+    document.getElementById('closeScanBtn').addEventListener('click', () => {
+      document.getElementById('scanner-container').classList.add('hidden');
+      if (html5QrcodeScanner) { html5QrcodeScanner.clear(); html5QrcodeScanner = null; }
+    });
+
+    document.addEventListener('DOMContentLoaded', fetchStocks);
+  </script>
+
+</body>
+</html>

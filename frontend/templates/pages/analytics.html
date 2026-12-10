@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Analytics &amp; EOQ | FullStock</title>
+  {% include 'partials/_head.html' %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+</head>
+<body class="ib-app-shell">
+
+  {% include 'partials/_nav.html' %}
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col overflow-auto min-w-0">
+
+    <!-- Page Header -->
+    <header class="px-6 py-4 flex items-center justify-between flex-wrap gap-4 shrink-0"
+      style="background-color: var(--bg-cell); border-bottom: 1px solid var(--border-grid);">
+      <div>
+        <h1 class="ib-macro-title">Replenishment &amp; Demand Intelligence</h1>
+        <p class="ib-body-copy m-0 mt-0.5" style="color: var(--fg-muted);">Deterministic sawtooth replenishment cycles, demand forecasts, and Pareto revenue analysis</p>
+      </div>
+
+      <div class="flex items-center gap-3 flex-wrap">
+        <!-- Connected Segmented Toggle (Non-button selection control) -->
+        <div class="ib-tab-group">
+          <button onclick="switchTab('inventory')" id="tab-btn-inventory" type="button" class="ib-tab-btn active">
+            Replenishment Cycle Model
+          </button>
+          <button onclick="switchTab('overview')" id="tab-btn-overview" type="button" class="ib-tab-btn">
+            Sales &amp; Revenue Tiers
+          </button>
+        </div>
+
+        <div id="header-controls" class="hidden flex items-center gap-2.5 flex-wrap">
+          <div class="ib-tab-group">
+            <button data-period="7" onclick="setPeriod(7)" type="button" class="period-btn ib-tab-btn">7d</button>
+            <button data-period="30" onclick="setPeriod(30)" type="button" class="period-btn ib-tab-btn active">30d</button>
+            <button data-period="90" onclick="setPeriod(90)" type="button" class="period-btn ib-tab-btn">90d</button>
+          </div>
+          <button onclick="exportReport()" type="button" class="ib-btn-primary">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 15v4H3v-4m4-5l5 5 5-5m-5 5V3"/>
+            </svg>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 overflow-auto">
+
+      <!-- TAB 2: Overview (Sales & Demand Prediction) -->
+      <div id="tab-overview" class="hidden space-y-6">
+
+        <!-- Row 1: Sales Volume Bar Chart (8/12) + Stock-Out Risk Card (4/12) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+          <!-- Sales Chart (8/12) -->
+          <div class="xl:col-span-8 ib-frame flex flex-col" style="box-shadow: var(--shadow-card);">
+            <div class="ib-panel-header">
+              <div>
+                <h2 class="ib-section-title">Daily Dispatch Velocity</h2>
+                <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">Units sold per day across active window</p>
+              </div>
+              <span class="ib-mono" style="color: var(--fg-secondary);">Units dispatched</span>
+            </div>
+            <div class="p-5 flex-1">
+              <div class="relative h-60">
+                <canvas id="salesChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stock-Out Risks Panel (4/12) -->
+          <div class="xl:col-span-4 ib-frame flex flex-col justify-between" style="box-shadow: var(--shadow-card);">
+            <div class="ib-panel-header">
+              <div>
+                <h2 class="ib-section-title">Immediate Stock-Out Exposure</h2>
+                <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">Items below reorder point</p>
+              </div>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-center">
+              <output id="risk-count" class="ib-kpi-number block" style="font-size: 2.5rem; color: var(--accent-hazard);">0</output>
+              <p class="ib-body-copy mt-2 mb-0" style="color: var(--fg-muted);">Catalog SKUs requiring an immediate replenishment order</p>
+            </div>
+            <div class="p-4" style="background-color: var(--bg-row-alt); border-top: 1px solid var(--border-subtle);">
+              <a href="/dashboard" class="ib-btn-hazard w-full py-2">
+                <span>Review critical alerts</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Row 2: 14-Day Demand Trajectory Forecast -->
+        <div class="ib-frame overflow-hidden" style="box-shadow: var(--shadow-card);">
+          <div class="ib-panel-header">
+            <div>
+              <h2 class="ib-section-title">Projected Demand Velocity</h2>
+              <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">Fourteen-day consumption projection based on recent movement</p>
+            </div>
+          </div>
+          <div class="overflow-auto max-h-60">
+            <ul id="forecastList" class="m-0 p-0 list-none">
+              <li class="px-5 py-6 text-center ib-body-copy" style="color: var(--fg-muted);">Calculating demand forecast...</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Row 3: ABC Classification + Non-Moving Capital -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- ABC Analysis -->
+          <div class="ib-frame overflow-hidden flex flex-col" style="box-shadow: var(--shadow-card);">
+            <div class="ib-panel-header">
+              <div>
+                <h2 class="ib-section-title">Revenue Contribution Tiers</h2>
+                <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">Pareto classification by revenue share</p>
+              </div>
+              <span id="abc-period-tag" class="ib-mono" style="color: var(--fg-muted);">30d revenue</span>
+            </div>
+            <div class="overflow-auto max-h-64 flex-1">
+              <table class="ib-table">
+                <thead class="sticky top-0">
+                  <tr>
+                    <th class="text-left">Product</th>
+                    <th id="abc-rev-col" class="text-right">Revenue (30d)</th>
+                    <th class="text-center">Class</th>
+                  </tr>
+                </thead>
+                <tbody id="abcBody">
+                  <tr><td colspan="3" class="py-8 text-center ib-body-copy" style="color: var(--fg-muted);">Loading revenue classification...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Dead Stock -->
+          <div class="ib-frame overflow-hidden flex flex-col" style="box-shadow: var(--shadow-card);">
+            <div class="ib-panel-header">
+              <div>
+                <h2 class="ib-section-title">Inactive Capital Lockup</h2>
+                <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">Items with zero movement over the past 30 days</p>
+              </div>
+            </div>
+            <div class="overflow-auto max-h-64 flex-1">
+              <table class="ib-table">
+                <thead class="sticky top-0">
+                  <tr>
+                    <th class="text-left">Product</th>
+                    <th class="text-center">On Hand</th>
+                    <th class="text-right">Capital Tied</th>
+                  </tr>
+                </thead>
+                <tbody id="deadBody">
+                  <tr><td colspan="3" class="py-8 text-center ib-body-copy" style="color: var(--fg-muted);">Checking for non-moving stock...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- TAB 1: Inventory Control (EOQ & ROP Sawtooth Model — Divided by 1px hairlines, zero nested card cages) -->
+      <div id="tab-inventory" class="space-y-6">
+        <div class="ib-frame overflow-hidden" style="box-shadow: var(--shadow-card);">
+          <div class="ib-panel-header flex-wrap">
+            <div>
+              <h2 class="ib-section-title">Optimal Order Batch &amp; Reorder Horizon</h2>
+              <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">Three-cycle deterministic inventory depletion projection with lead-time trigger</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <label for="sku-select" class="ib-mono" style="color: var(--fg-muted);">Item:</label>
+              <select id="sku-select" onchange="renderInventoryControl()" class="ib-input cursor-pointer" style="width: auto; min-width: 240px;">
+                <option value="">Loading items...</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 2-Column Readout for ROP & EOQ divided by 1px hairlines -->
+          <div class="grid grid-cols-1 md:grid-cols-2" style="border-bottom: 1px solid var(--border-subtle);">
+            <div class="p-6" style="border-right: 1px solid var(--border-subtle);">
+              <h3 class="ib-section-title">Reorder Point Threshold</h3>
+              <output id="inv-rop" class="ib-kpi-number block mt-2" style="color: var(--accent-hazard);">0 units</output>
+              <p class="ib-body-copy mt-1.5 mb-0" style="color: var(--fg-muted);">Place a replenishment order when available stock reaches this threshold</p>
+            </div>
+
+            <div class="p-6">
+              <h3 class="ib-section-title">Optimal Order Batch</h3>
+              <output id="inv-eoq" class="ib-kpi-number block mt-2" style="color: var(--accent-primary);">0 units</output>
+              <p class="ib-body-copy mt-1.5 mb-0" style="color: var(--fg-muted);">Cost-minimizing order quantity balancing setup and annual holding costs</p>
+            </div>
+          </div>
+
+          <!-- Sawtooth Chart Canvas -->
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+              <h3 class="ib-section-title">Three-Cycle Replenishment Trajectory</h3>
+              <div class="flex items-center gap-5 ib-mono" style="color: var(--fg-muted);">
+                <span>Solid cobalt: Available stock (Q)</span>
+                <span>Dashed crimson: Reorder threshold (ROP)</span>
+              </div>
+            </div>
+            <div class="relative h-80 w-full">
+              <canvas id="sawtoothChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    let salesChartInstance = null;
+    let sawtoothChartInstance = null;
+    let currentPeriod = 30;
+    let allStocksData = [];
+    let lastSalesHistoryData = null;
+    let salesChartTheme = null;
+    let overviewLoaded = false;
+
+    function getThemeMode() {
+      return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    }
+
+    function getThemeTokens() {
+      const isDark = document.documentElement.classList.contains('dark');
+      return {
+        ink:    isDark ? '#3B82F6' : '#1E40AF',
+        fill:   isDark ? 'rgba(59, 130, 246, 0.16)' : 'rgba(30, 64, 175, 0.10)',
+        muted:  isDark ? '#94A3B8' : '#475569',
+        grid:   isDark ? '#1D2940' : '#E2E8F0',
+        hazard: isDark ? '#F87171' : '#B91C1C'
+      };
+    }
+
+    function setPeriod(p) {
+      currentPeriod = p;
+      document.querySelectorAll('.period-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.period, 10) === p;
+        btn.classList.toggle('active', active);
+      });
+      const tag = document.getElementById('abc-period-tag');
+      const col = document.getElementById('abc-rev-col');
+      if (tag) tag.textContent = `${p}d revenue`;
+      if (col) col.textContent = `Revenue (${p}d)`;
+      loadSalesChart();
+      loadABC();
+    }
+
+    function renderSalesChartFromData(data) {
+      if (!data) return;
+      const tokens = getThemeTokens();
+      salesChartTheme = getThemeMode();
+      const labels = data.dates.map(d => {
+        const dt = new Date(d + 'T00:00:00');
+        return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      });
+      const ctx = document.getElementById('salesChart').getContext('2d');
+      if (salesChartInstance) salesChartInstance.destroy();
+      salesChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Units Sold',
+            data: data.quantities,
+            backgroundColor: tokens.ink,
+            hoverBackgroundColor: tokens.hazard,
+            borderRadius: 4,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: tokens.grid },
+              ticks: { color: tokens.muted, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: tokens.muted, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 }, maxTicksLimit: 10 }
+            }
+          }
+        }
+      });
+    }
+
+    async function loadSalesChart() {
+      try {
+        const res = await fetch('/api/analytics/sales_history?period=' + currentPeriod);
+        lastSalesHistoryData = await res.json();
+        renderSalesChartFromData(lastSalesHistoryData);
+      } catch (e) { console.error('Chart error:', e); }
+    }
+
+    async function loadForecasts() {
+      try {
+        const res = await fetch('/api/analytics/forecast');
+        const data = await res.json();
+        const list = document.getElementById('forecastList');
+        if (!data.length) {
+          list.innerHTML = `<li class="px-5 py-6 text-center ib-body-copy" style="color: var(--fg-muted);">No demand forecast data available.</li>`;
+          return;
+        }
+        list.innerHTML = data.map(f => `
+          <li class="px-5 py-3.5 flex items-start justify-between gap-4" style="border-bottom: 1px solid var(--border-subtle);">
+            <div class="min-w-0">
+              <p class="font-semibold ib-body-copy m-0" style="color: var(--fg-ink);">${sanitize(f.product_name)}
+                <span class="ib-mono ml-2" style="color: var(--fg-muted);">${sanitize(f.sku_id)}</span>
+              </p>
+              <p class="ib-body-copy mt-1 mb-0" style="color: var(--fg-muted);">${sanitize(f.message)}</p>
+            </div>
+            <span class="ib-badge-info shrink-0">Steady</span>
+          </li>`
+        ).join('');
+      } catch (e) { console.error('Forecast error:', e); }
+    }
+
+    async function loadABC() {
+      try {
+        const res = await fetch('/api/analytics/abc?period=' + currentPeriod);
+        const data = await res.json();
+        const tbody = document.getElementById('abcBody');
+        if (!data.length) {
+          tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center ib-body-copy" style="color: var(--fg-muted);">No revenue classification data available.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = data.map((item) => {
+          const badge =
+            item.category === 'A' ? `<span class="ib-badge-ok">Class A</span>` :
+            item.category === 'B' ? `<span class="ib-badge-info">Class B</span>` :
+                                    `<span class="ib-badge-warning">Class C</span>`;
+          return `
+          <tr>
+            <td class="font-semibold">${sanitize(item.product_name)}</td>
+            <td class="text-right ib-data-num">$${item.revenue.toFixed(2)}</td>
+            <td class="text-center">${badge}</td>
+          </tr>`;
+        }).join('');
+      } catch (e) { console.error('ABC error:', e); }
+    }
+
+    async function loadDeadStock() {
+      try {
+        const res = await fetch('/api/analytics/dead_stock');
+        const data = await res.json();
+        const tbody = document.getElementById('deadBody');
+        if (!data.length) {
+          tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center ib-body-copy" style="color: var(--fg-muted);">No non-moving stock detected.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = data.map((item) => {
+          return `
+          <tr>
+            <td class="font-semibold">${sanitize(item.product_name)}</td>
+            <td class="text-center ib-data-num font-semibold" style="color: var(--accent-warn);">${item.qty_on_hand} units</td>
+            <td class="text-right ib-data-num">$${item.capital_tied_up.toFixed(2)}</td>
+          </tr>`;
+        }).join('');
+      } catch (e) { console.error('Dead stock error:', e); }
+    }
+
+    async function loadRiskCount() {
+      try {
+        const res = await fetch('/api/summary');
+        const data = await res.json();
+        document.getElementById('risk-count').textContent = data.critical ?? 0;
+      } catch (e) { console.error('Summary error:', e); }
+    }
+
+    function exportReport() {
+      const csvEscape = (val) => {
+        const str = String(val ?? '');
+        const safe = /^[=+\-@\t\r]/.test(str) ? "'" + str : str;
+        return '"' + safe.replace(/"/g, '""') + '"';
+      };
+      const rows = [['Product', 'Revenue', 'Class']];
+      document.querySelectorAll('#abcBody tr').forEach(tr => {
+        const cells = [...tr.querySelectorAll('td')].map(td => td.textContent.trim());
+        if (cells.length === 3) rows.push(cells);
+      });
+      const csv  = rows.map(r => r.map(csvEscape).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url; a.download = 'fullstock_analytics.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function switchTab(tabId) {
+      const isOverview = tabId === 'overview';
+      document.getElementById('tab-overview').classList.toggle('hidden', !isOverview);
+      document.getElementById('tab-inventory').classList.toggle('hidden', isOverview);
+
+      const headerControls = document.getElementById('header-controls');
+      if (headerControls) headerControls.classList.toggle('hidden', !isOverview);
+
+      document.getElementById('tab-btn-overview').classList.toggle('active', isOverview);
+      document.getElementById('tab-btn-inventory').classList.toggle('active', !isOverview);
+
+      if (isOverview) {
+        if (!overviewLoaded) {
+          overviewLoaded = true;
+          Promise.all([
+            loadSalesChart(),
+            loadForecasts(),
+            loadABC(),
+            loadDeadStock(),
+            loadRiskCount()
+          ]);
+        } else if (
+          lastSalesHistoryData &&
+          (!salesChartInstance || salesChartTheme !== getThemeMode())
+        ) {
+          renderSalesChartFromData(lastSalesHistoryData);
+        }
+      } else if (allStocksData.length > 0) {
+        renderInventoryControl();
+      } else {
+        loadInventoryData();
+      }
+    }
+
+    async function loadInventoryData() {
+      try {
+        const res = await fetch('/api/stocks');
+        allStocksData = await res.json();
+        const select = document.getElementById('sku-select');
+        if (!allStocksData.length) {
+          select.innerHTML = '<option value="">No items in this store</option>';
+          document.getElementById('inv-rop').textContent = '0 units';
+          document.getElementById('inv-eoq').textContent = '0 units';
+          if (sawtoothChartInstance) { sawtoothChartInstance.destroy(); sawtoothChartInstance = null; }
+          return;
+        }
+        select.innerHTML = allStocksData.map(s => `<option value="${sanitize(s.sku_id)}">${sanitize(s.product_name)} (${sanitize(s.sku_id)})</option>`).join('');
+        renderInventoryControl();
+      } catch (e) { console.error(e); }
+    }
+
+    function renderInventoryControl() {
+      const skuId = document.getElementById('sku-select').value;
+      const sku = allStocksData.find(s => s.sku_id === skuId);
+      if (!sku) return;
+
+      document.getElementById('inv-rop').textContent = (sku.rop ?? 0) + ' units';
+      document.getElementById('inv-eoq').textContent = (sku.eoq ?? 0) + ' units';
+
+      drawSawtooth(sku);
+    }
+
+    function drawSawtooth(sku) {
+      const ctx = document.getElementById('sawtoothChart').getContext('2d');
+      if (sawtoothChartInstance) sawtoothChartInstance.destroy();
+
+      const tokens = getThemeTokens();
+      const Q   = sku.eoq || 100;
+      const ROP = sku.rop || 20;
+      const SS  = sku.safety_stock || 0;
+      const d   = sku.daily_demand || ((ROP - SS) / (sku.lead_time_days || 7)) || 5;
+      const LT  = sku.lead_time_days || 7;
+
+      let cycle_time = Q / d;
+      if (!isFinite(cycle_time) || cycle_time <= 0) cycle_time = 30;
+
+      const points = [];
+      for (let i = 0; i < 3; i++) {
+        const t_start = i * cycle_time;
+        const t_end   = (i + 1) * cycle_time;
+        const t_order = t_end - LT;
+
+        points.push({ x: t_start, y: Q + SS });
+        if (t_order > t_start) {
+          points.push({ x: t_order, y: ROP });
+        }
+        points.push({ x: t_end, y: Math.max(0, SS) });
+        points.push({ x: t_end, y: Q + SS });
+      }
+
+      const ropPoints = [
+        { x: 0, y: ROP },
+        { x: 3 * cycle_time, y: ROP }
+      ];
+
+      sawtoothChartInstance = new Chart(ctx, {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'Inventory Level (Q)',
+              data: points,
+              borderColor: tokens.ink,
+              backgroundColor: tokens.fill,
+              fill: true,
+              showLine: true,
+              stepped: false,
+              tension: 0,
+              borderWidth: 2,
+              pointRadius: 2.5
+            },
+            {
+              label: 'Reorder Point (ROP)',
+              data: ropPoints,
+              borderColor: tokens.hazard,
+              borderDash: [5, 5],
+              showLine: true,
+              pointRadius: 0,
+              borderWidth: 1.8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              type: 'linear',
+              title: { display: true, text: 'Cycle Time (Days)', color: tokens.muted, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: '600' } },
+              grid: { color: tokens.grid },
+              ticks: { color: tokens.muted, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 } }
+            },
+            y: {
+              title: { display: true, text: 'Stock Units', color: tokens.muted, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: '600' } },
+              beginAtZero: true,
+              max: Q + SS + (Q * 0.12),
+              grid: { color: tokens.grid },
+              ticks: { color: tokens.muted, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 } }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: { enabled: true }
+          }
+        }
+      });
+    }
+
+    window.addEventListener('fullstock:theme-changed', () => {
+      if (!document.getElementById('tab-overview').classList.contains('hidden') && lastSalesHistoryData) {
+        renderSalesChartFromData(lastSalesHistoryData);
+      }
+      if (!document.getElementById('tab-inventory').classList.contains('hidden') && allStocksData.length > 0) {
+        renderInventoryControl();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadInventoryData();
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Add or Restock Item | FullStock</title>
+  {% include 'partials/_head.html' %}
+</head>
+<body class="ib-app-shell">
+
+  {% include 'partials/_nav.html' %}
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col overflow-auto min-w-0">
+
+    <!-- Page Header -->
+    <header class="px-6 py-4 flex items-center justify-between flex-wrap gap-4 shrink-0"
+      style="background-color: var(--bg-cell); border-bottom: 1px solid var(--border-grid);">
+      <div>
+        <h1 class="ib-macro-title">Add or Restock Item</h1>
+        <p class="ib-body-copy m-0 mt-0.5" style="color: var(--fg-muted);">Register new catalog SKUs with EOQ parameters or record incoming stock</p>
+      </div>
+      <div class="ib-tab-group">
+        <button onclick="switchTab('new')" id="tab-new" type="button" class="ib-tab-btn active">
+          Create new item
+        </button>
+        <button onclick="switchTab('restock')" id="tab-restock" type="button" class="ib-tab-btn">
+          Restock existing item
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 overflow-auto">
+      <div class="max-w-2xl mx-auto">
+
+        <!-- Form Card Container -->
+        <div class="ib-frame overflow-hidden" style="box-shadow: var(--shadow-card);">
+
+          <!-- NEW SKU PANEL -->
+          <div id="panel-new" class="p-6 sm:p-7">
+            <div class="mb-5 pb-4" style="border-bottom: 1px solid var(--border-subtle);">
+              <h2 class="ib-section-title">New Catalog Item</h2>
+              <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Specify unit cost, ordering cost, holding cost, and lead time to calibrate automatic EOQ and Reorder Point thresholds.</p>
+            </div>
+
+            <div id="new-alert" class="hidden mb-5"></div>
+
+            <div class="space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Product name</label>
+                  <input type="text" id="new_name" required class="ib-input" placeholder="e.g. Ergonomic Mechanical Keyboard">
+                </div>
+                <div>
+                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Category</label>
+                  <input type="text" id="new_cat" required class="ib-input" placeholder="e.g. Peripherals">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Unit cost ($)</label>
+                  <input type="number" step="0.01" min="0" id="new_unit" required class="ib-input ib-data-num" placeholder="0.00">
+                </div>
+                <div>
+                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Order setup cost ($)</label>
+                  <input type="number" step="0.01" min="0" id="new_order" required class="ib-input ib-data-num" placeholder="0.00">
+                </div>
+                <div>
+                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Annual holding cost ($)</label>
+                  <input type="number" step="0.01" min="0" id="new_hold" required class="ib-input ib-data-num" placeholder="0.00">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Supplier lead time (days)</label>
+                  <input type="number" min="1" id="new_lead" required class="ib-input ib-data-num" placeholder="7">
+                </div>
+                <div>
+                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Initial quantity on hand</label>
+                  <input type="number" min="0" id="new_qty" required class="ib-input ib-data-num" placeholder="0">
+                </div>
+              </div>
+
+              <div class="pt-4 flex justify-end" style="border-top: 1px solid var(--border-subtle);">
+                <button onclick="submitNewSku()" type="button" class="ib-btn-primary px-6 py-2.5">
+                  Create item in registry
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RESTOCK PANEL -->
+          <div id="panel-restock" class="p-6 sm:p-7 hidden">
+            <div class="mb-5 pb-4" style="border-bottom: 1px solid var(--border-subtle);">
+              <h2 class="ib-section-title">Restock Existing Item</h2>
+              <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Select an item from the catalog or scan its barcode to log incoming inventory units.</p>
+            </div>
+
+            <div id="restock-alert" class="hidden mb-5"></div>
+
+            <!-- Barcode Scanner -->
+            <div id="scanner-container-restock" class="hidden mb-5 p-4" style="background-color: var(--bg-row-alt); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
+              <div class="flex items-center justify-between pb-2.5 mb-3" style="border-bottom: 1px solid var(--border-subtle);">
+                <span class="ib-mono font-semibold">Optical Barcode Scanner</span>
+                <button type="button" id="closeScanBtnRestock" class="ib-btn-secondary" style="padding: 3px 9px;">Close</button>
+              </div>
+              <div id="reader-restock" style="width:100%;"></div>
+            </div>
+
+            <div class="space-y-5">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block ib-mono" style="color: var(--fg-secondary);">Select item</label>
+                  <button type="button" id="scanBtnRestock" class="ib-btn-secondary" style="padding: 4px 10px;">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9V5h6M3 15v4h6m6-14h6v4m0 6v4h-6"/>
+                    </svg>
+                    <span>Scan barcode</span>
+                  </button>
+                </div>
+                <select id="restock_sku" required class="ib-input cursor-pointer">
+                  <option value="">Select an item...</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Current quantity on hand</label>
+                  <input type="text" id="restock_current" disabled class="ib-input ib-data-num font-semibold" placeholder="0">
+                </div>
+                <div>
+                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Quantity to add</label>
+                  <input type="number" id="restock_qty" required min="1" class="ib-input ib-data-num" placeholder="0">
+                </div>
+              </div>
+
+              <div class="pt-4 flex justify-end" style="border-top: 1px solid var(--border-subtle);">
+                <button onclick="submitRestock()" type="button" class="ib-btn-primary px-6 py-2.5">
+                  Confirm restock
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let allStocks = [];
+    let html5QrcodeScannerRestock = null;
+    const $ = id => document.getElementById(id);
+
+    function showAlert(id, msg, type = 'success') {
+      const el = $(id);
+      const isOk = type === 'success';
+      el.className = 'mb-5 flex items-center gap-2.5 p-3.5 rounded-lg ib-mono';
+      el.style.border = isOk ? '1px solid rgba(15, 118, 110, 0.25)' : '1px solid rgba(185, 28, 28, 0.28)';
+      el.style.backgroundColor = isOk ? 'var(--telemetry-green-bg)' : 'var(--accent-hazard-bg)';
+      el.style.color = isOk ? 'var(--telemetry-green)' : 'var(--accent-hazard)';
+      el.innerHTML = `<span class="font-semibold">${isOk ? 'Saved' : 'Error'}:</span><p class="m-0">${sanitize(msg)}</p>`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 4500);
+    }
+
+    function switchTab(tab) {
+      const isNew = tab === 'new';
+      $('panel-new').classList.toggle('hidden', !isNew);
+      $('panel-restock').classList.toggle('hidden', isNew);
+      $('tab-new').classList.toggle('active', isNew);
+      $('tab-restock').classList.toggle('active', !isNew);
+      if (!isNew && allStocks.length === 0) fetchStocks();
+    }
+
+    async function fetchStocks() {
+      try {
+        const res = await fetch('/api/stocks');
+        allStocks = await res.json();
+        const sel = $('restock_sku');
+        sel.innerHTML = '<option value="">Select an item...</option>';
+        allStocks.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.sku_id;
+          opt.textContent = `${s.product_name} (${s.sku_id})`;
+          opt.dataset.qty = s.qty_on_hand;
+          sel.appendChild(opt);
+        });
+      } catch (e) { console.error('Failed to fetch stocks', e); }
+    }
+
+    $('restock_sku').addEventListener('change', e => {
+      const opt = e.target.selectedOptions[0];
+      $('restock_current').value = opt && opt.value ? opt.dataset.qty : '';
+    });
+
+    async function submitNewSku() {
+      const fields = ['new_name', 'new_cat', 'new_unit', 'new_order', 'new_hold', 'new_lead', 'new_qty'];
+      if (fields.some(id => !$(id).value)) {
+        showAlert('new-alert', 'Please complete all required item and cost fields.', 'error');
+        return;
+      }
+      const payload = {
+        product_name: $('new_name').value,
+        category: $('new_cat').value,
+        unit_cost: parseFloat($('new_unit').value),
+        order_cost: parseFloat($('new_order').value),
+        hold_cost_annual: parseFloat($('new_hold').value),
+        lead_time_days: parseInt($('new_lead').value, 10),
+        qty_on_hand: parseInt($('new_qty').value, 10)
+      };
+      try {
+        const data = await postJson('/api/sku/new', payload);
+        if (data.status === 'ok') {
+          showAlert('new-alert', `Item created with SKU ${data.sku_id}.`);
+          fields.forEach(id => { $(id).value = ''; });
+          allStocks = [];
+        } else { showAlert('new-alert', data.error || 'Could not create item.', 'error'); }
+      } catch { showAlert('new-alert', 'Request failed.', 'error'); }
+    }
+
+    async function submitRestock() {
+      const sku_id = $('restock_sku').value;
+      const qty_str = $('restock_qty').value;
+      if (!sku_id) { showAlert('restock-alert', 'Please select an item to restock.', 'error'); return; }
+      if (!qty_str) { showAlert('restock-alert', 'Please enter a quantity to add.', 'error'); return; }
+      try {
+        const data = await postJson('/api/sku/restock', {
+          sku_id,
+          qty_to_add: parseInt(qty_str, 10)
+        });
+        if (data.status === 'ok') {
+          showAlert('restock-alert', `Restock recorded. Updated quantity on hand: ${data.new_qty}.`);
+          $('restock_qty').value = '';
+          $('restock_current').value = '';
+          $('restock_sku').value = '';
+          fetchStocks();
+        } else { showAlert('restock-alert', data.error || 'Could not record restock.', 'error'); }
+      } catch { showAlert('restock-alert', 'Request failed.', 'error'); }
+    }
+
+    $('scanBtnRestock').addEventListener('click', async () => {
+      const container = $('scanner-container-restock');
+      container.classList.remove('hidden');
+      try {
+        await loadHtml5Qrcode();
+      } catch (err) {
+        container.classList.add('hidden');
+        console.error(err);
+        return;
+      }
+      if (!html5QrcodeScannerRestock) {
+        html5QrcodeScannerRestock = new Html5QrcodeScanner(
+          'reader-restock',
+          { fps: 10, qrbox: { width: 250, height: 250 } },
+          false
+        );
+        html5QrcodeScannerRestock.render(decodedText => {
+          const sel = $('restock_sku');
+          for (let i = 0; i < sel.options.length; i++) {
+            if (sel.options[i].value === decodedText) {
+              sel.selectedIndex = i;
+              sel.dispatchEvent(new Event('change'));
+              break;
+            }
+          }
+          $('closeScanBtnRestock').click();
+        }, () => {});
+      }
+    });
+
+    $('closeScanBtnRestock').addEventListener('click', () => {
+      $('scanner-container-restock').classList.add('hidden');
+      if (html5QrcodeScannerRestock) {
+        html5QrcodeScannerRestock.clear();
+        html5QrcodeScannerRestock = null;
+      }
+    });
+  </script>
+
+</body>
+</html>

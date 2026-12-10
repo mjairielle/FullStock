@@ -1,6 +1,7 @@
 .git
 .venv
 .env
+.env.*
 .pytest_cache
 .ruff_cache
 __pycache__
@@ -9,3 +10,5 @@ tests/
 *.pyo
 *.md
 LICENSE
+graphify-out/
+*.code-workspace

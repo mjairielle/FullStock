@@ -1,25 +1,5 @@
-version: "3.8"
-
 services:
-  # ── MySQL Database ─────────────────────────────────────────────
-  db:
-    image: mysql:8.0
-    container_name: fullstock-db
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-fullstock_secure_pw}
-      MYSQL_DATABASE: fullstock
-    ports:
-      - "3307:3306"   # Host 3307 to avoid conflict with local MySQL
-    volumes:
-      - mysql_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  # ── FullStock Application ──────────────────────────────────────
+  # ── FullStock Application (connects to Supabase via .env.docker) ──
   app:
     build: .
     container_name: fullstock-app
@@ -28,9 +8,27 @@ services:
       - "5000:5000"
     env_file:
       - .env.docker
-    depends_on:
-      db:
-        condition: service_healthy
+
+  # ── Optional Local PostgreSQL (docker compose --profile local-db up) ──
+  db:
+    image: postgres:16-alpine
+    container_name: fullstock-db
+    profiles:
+      - local-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fullstock_secure_pw}
+      POSTGRES_DB: fullstock
+    ports:
+      - "5433:5432"   # Host 5433 to avoid conflict with local Postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d fullstock"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
-  mysql_data:
+  postgres_data:

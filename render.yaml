@@ -3,16 +3,20 @@ services:
     name: fullstock
     runtime: python
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app
+    startCommand: gunicorn backend.app:app
     envVars:
       - key: FLASK_APP
-        value: app.py
+        value: backend.app
       - key: FLASK_DEBUG
         value: "0"
       - key: PYTHON_VERSION
         value: 3.12.2
       - key: SECRET_KEY
         generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: FORCE_HTTPS
+        value: "1"
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
