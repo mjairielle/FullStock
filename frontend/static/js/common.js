@@ -50,8 +50,14 @@ function trendStyle(val) {
 }
 
 function syncThemeLabel() {
-  const lbl = document.getElementById('themeArchetypeLabel');
-  if (lbl) lbl.textContent = document.documentElement.classList.contains('dark') ? 'Dark' : 'Light';
+  const isDark = document.documentElement.classList.contains('dark');
+  const text = isDark ? 'Dark' : 'Light';
+  document.querySelectorAll('.theme-label, #themeArchetypeLabel').forEach(el => {
+    el.textContent = text;
+  });
+  document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(isDark));
+  });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -66,7 +72,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const activeId = navMap[window.location.pathname];
   if (activeId) {
     const el = document.getElementById(activeId);
-    if (el) el.classList.add('nav-active');
+    if (el) {
+      el.classList.add('nav-active');
+      el.setAttribute('aria-current', 'page');
+    }
   }
 
   syncThemeLabel();
@@ -78,8 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const mode = isDark ? 'dark' : 'light';
       try { localStorage.setItem('theme', mode); } catch (e) {}
       syncThemeLabel();
-      const evt = new CustomEvent('fullstock:theme-changed', { detail: { mode } });
-      window.dispatchEvent(evt);
+      window.dispatchEvent(new CustomEvent('fullstock:theme-changed', { detail: { mode } }));
     });
   });
 });
@@ -87,26 +95,33 @@ document.addEventListener('DOMContentLoaded', () => {
 // Shared action/confirmation modal
 let _activeModalHandler = null;
 let _modalEscBound = false;
+let _modalReturnFocus = null;
 
 function closeActionModal() {
   const modal = document.getElementById('ib-action-modal');
   if (modal) modal.classList.add('hidden');
   _activeModalHandler = null;
+  if (_modalReturnFocus && typeof _modalReturnFocus.focus === 'function') {
+    _modalReturnFocus.focus();
+  }
+  _modalReturnFocus = null;
 }
 
 function showActionModal(opts) {
+  _modalReturnFocus = document.activeElement;
   let modal = document.getElementById('ib-action-modal');
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'ib-action-modal';
     modal.className = 'fixed inset-0 z-50 hidden flex items-center justify-center p-4';
     modal.innerHTML = `
-      <div class="absolute inset-0 backdrop-blur-[2px]" style="background-color: rgba(11, 17, 30, 0.48);" data-modal-close></div>
-      <div class="relative ib-frame w-full max-w-md overflow-hidden" style="box-shadow: var(--shadow-float);">
+      <div class="absolute inset-0" style="background-color: rgba(17, 17, 16, 0.52);" data-modal-close></div>
+      <div role="dialog" aria-modal="true" aria-labelledby="ib-modal-title"
+           class="relative ib-frame w-full max-w-md overflow-hidden" style="border-color: var(--border-strong);">
         <div class="ib-panel-header">
           <h3 id="ib-modal-title" class="ib-section-title"></h3>
           <button type="button" data-modal-close class="ib-btn-secondary" style="padding: 4px 9px;" aria-label="Close modal">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
           </button>
@@ -117,10 +132,9 @@ function showActionModal(opts) {
             <label id="ib-modal-input-label" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);" for="ib-modal-input"></label>
             <input type="number" step="1" id="ib-modal-input" class="ib-input ib-data-num" placeholder="0">
           </div>
-          <div id="ib-modal-error" class="hidden p-3 rounded-md ib-mono"
-               style="background-color: var(--accent-hazard-bg); border: 1px solid rgba(185, 28, 28, 0.3); color: var(--accent-hazard);"></div>
+          <div id="ib-modal-error" class="hidden p-3 ib-mono ib-alert-error" role="alert"></div>
         </div>
-        <div class="px-5 py-3.5 flex gap-2.5 justify-end" style="background-color: var(--bg-row-alt); border-top: 1px solid var(--border-subtle);">
+        <div class="px-5 py-3.5 flex gap-2.5 justify-end" style="background-color: var(--bg-panel); border-top: 1px solid var(--border-grid);">
           <button type="button" data-modal-close class="ib-btn-secondary">Cancel</button>
           <button type="button" id="ib-modal-confirm" class="ib-btn-primary"></button>
         </div>

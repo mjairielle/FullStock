@@ -8,22 +8,20 @@
 
   {% include 'partials/_nav.html' %}
 
-  <!-- Main Operational Viewport -->
-  <div class="flex-1 flex flex-col overflow-auto min-w-0">
+  <div class="flex-1 flex flex-col min-w-0">
 
-    <!-- Page Header (Single primary action, zero eyebrow kickers) -->
-    <header class="px-6 py-4 flex items-center justify-between flex-wrap gap-4 shrink-0"
-      style="background-color: var(--bg-cell); border-bottom: 1px solid var(--border-grid);">
+    <!-- Lean Architectural Page Header -->
+    <header class="ib-page-header max-w-[1440px] w-full mx-auto">
       <div>
         <h1 class="ib-macro-title">Inventory Overview</h1>
-        <p class="ib-body-copy m-0 mt-0.5" style="color: var(--fg-muted);">Real-time stock coverage, reorder thresholds, and immediate replenishment priorities</p>
+        <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Stock coverage, reorder thresholds, and replenishment priorities</p>
       </div>
       <div class="flex items-center gap-4">
         <span class="ib-mono hidden sm:inline" style="color: var(--fg-muted);">
-          Updated <output id="lastRefreshed" class="font-semibold" style="color: var(--fg-ink);">Just now</output>
+          Updated <output id="lastRefreshed" style="color: var(--fg-secondary);">Just now</output>
         </span>
         <button id="refreshBtn" type="button" class="ib-btn-primary">
-          <svg id="refreshIcon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <svg id="refreshIcon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
           <span>Sync inventory</span>
@@ -31,54 +29,43 @@
       </div>
     </header>
 
-    <main class="flex-1 p-6 space-y-6 overflow-auto">
+    <main class="flex-1 px-4 sm:px-8 py-6 space-y-6 max-w-[1440px] w-full mx-auto">
 
-      <!-- 4-Column Architectural KPI Strip (Plain typographic hierarchy, zero decorative card chips) -->
-      <section class="ib-frame grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 overflow-hidden" style="box-shadow: var(--shadow-card);">
-
-        <!-- KPI 1: Tracked SKUs -->
-        <div class="p-5 flex flex-col justify-between" style="border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle);">
-          <h2 class="ib-section-title">Active Catalog</h2>
-          <output class="ib-kpi-number block mt-2" id="kpi-total-skus">0</output>
-          <p class="ib-mono mt-1.5 mb-0" style="color: var(--fg-muted);">Tracked items in current store</p>
+      <!-- 4-Column Hairline KPI Strip -->
+      <section class="ib-hairline-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" aria-label="Inventory summary">
+        <div class="ib-hairline-cell p-5 flex flex-col justify-between">
+          <h2 class="ib-kpi-label">Active SKUs</h2>
+          <output class="ib-kpi-number block mt-2.5" id="kpi-total-skus">0</output>
+          <p class="ib-mono mt-2 mb-0" style="color: var(--fg-muted);">Tracked in store</p>
         </div>
 
-        <!-- KPI 2: Critical SKUs -->
-        <div class="p-5 flex flex-col justify-between" style="border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle);">
-          <h2 class="ib-section-title">Immediate Reorder</h2>
-          <output class="ib-kpi-number block mt-2" id="kpi-critical" style="color: var(--accent-hazard);">0</output>
-          <p class="ib-mono mt-1.5 mb-0" style="color: var(--fg-muted);">Items below reorder point</p>
+        <div class="ib-hairline-cell p-5 flex flex-col justify-between">
+          <h2 class="ib-kpi-label">Immediate Reorder</h2>
+          <output class="ib-kpi-number block mt-2.5" id="kpi-critical" style="color: var(--accent-hazard);">0</output>
+          <p class="ib-mono mt-2 mb-0" style="color: var(--fg-muted);">Below reorder point</p>
         </div>
 
-        <!-- KPI 3: Warning SKUs -->
-        <div class="p-5 flex flex-col justify-between" style="border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle);">
-          <h2 class="ib-section-title">Safety Buffer Watch</h2>
-          <output class="ib-kpi-number block mt-2" id="kpi-warning" style="color: var(--accent-warn);">0</output>
-          <p class="ib-mono mt-1.5 mb-0" style="color: var(--fg-muted);">Items approaching reorder threshold</p>
+        <div class="ib-hairline-cell p-5 flex flex-col justify-between">
+          <h2 class="ib-kpi-label">Safety Watch</h2>
+          <output class="ib-kpi-number block mt-2.5" id="kpi-warning" style="color: var(--accent-warn);">0</output>
+          <p class="ib-mono mt-2 mb-0" style="color: var(--fg-muted);">Approaching threshold</p>
         </div>
 
-        <!-- KPI 4: Stock Value -->
-        <div class="p-5 flex flex-col justify-between" style="border-bottom: 1px solid var(--border-subtle);">
-          <h2 class="ib-section-title">Capital Valuation</h2>
-          <output class="ib-kpi-number block mt-2" id="kpi-stock-value">$0.00</output>
-          <p class="ib-mono mt-1.5 mb-0" style="color: var(--fg-muted);">Total on-hand stock at unit cost</p>
+        <div class="ib-hairline-cell p-5 flex flex-col justify-between">
+          <h2 class="ib-kpi-label">Stock Valuation</h2>
+          <output class="ib-kpi-number block mt-2.5" id="kpi-stock-value">$0.00</output>
+          <p class="ib-mono mt-2 mb-0" style="color: var(--fg-muted);">On-hand at unit cost</p>
         </div>
-
       </section>
 
-      <!-- Operational Split Grid: Stock Alerts Table (8 cols) + Replenishment Triage Panel (4 cols) -->
-      <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+      <!-- Operational Split Grid: Stock Alerts Table (8 cols) + Low Stock Queue (4 cols) -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 
         <!-- Alerts Table (8/12) -->
-        <div class="xl:col-span-8 ib-frame flex flex-col overflow-hidden" style="box-shadow: var(--shadow-card);">
+        <div class="xl:col-span-8 ib-frame flex flex-col overflow-hidden">
           <div class="ib-panel-header">
-            <div>
-              <h2 class="ib-section-title">Replenishment Priorities</h2>
-              <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">Sorted by stock coverage and reorder urgency</p>
-            </div>
-            <a href="/stocks" class="ib-btn-secondary">
-              <span>Open stock registry</span>
-            </a>
+            <h2 class="ib-section-title">Replenishment Priorities</h2>
+            <a href="/stocks" class="ib-btn-secondary">Open stock registry</a>
           </div>
 
           <div class="overflow-x-auto flex-1">
@@ -87,9 +74,9 @@
                 <tr>
                   <th class="text-left">Item &amp; SKU</th>
                   <th class="text-right">On Hand</th>
-                  <th class="text-right">Reorder Point</th>
+                  <th class="text-right">ROP</th>
                   <th class="text-right">Coverage</th>
-                  <th class="text-right">14d Velocity</th>
+                  <th class="text-right">14d Trend</th>
                   <th class="text-center">Status</th>
                   <th class="text-right">Action</th>
                 </tr>
@@ -103,13 +90,10 @@
           </div>
         </div>
 
-        <!-- Low Stock Triage Side Panel (4/12) -->
-        <div class="xl:col-span-4 ib-frame flex flex-col overflow-hidden" style="box-shadow: var(--shadow-card);">
+        <!-- Low Stock Queue Side Panel (4/12) -->
+        <div class="xl:col-span-4 ib-frame flex flex-col overflow-hidden">
           <div class="ib-panel-header">
-            <div>
-              <h2 class="ib-section-title">Low Stock Queue</h2>
-              <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">Items needing immediate restock</p>
-            </div>
+            <h2 class="ib-section-title">Low Stock Queue</h2>
             <span id="critical-badge" class="ib-mono font-semibold" style="color: var(--accent-hazard);">0 critical</span>
           </div>
 
@@ -117,9 +101,9 @@
             <div class="px-5 py-10 text-center ib-body-copy" style="color: var(--fg-muted);">Checking stock thresholds...</div>
           </div>
 
-          <div class="p-4" style="background-color: var(--bg-row-alt); border-top: 1px solid var(--border-subtle);">
-            <a href="/add-item" class="ib-btn-primary w-full">
-              <span>Restock or add item</span>
+          <div class="p-4" style="background-color: var(--bg-panel); border-top: 1px solid var(--border-grid);">
+            <a href="/add-item" class="ib-btn-primary w-full py-2.5">
+              Add or restock item
             </a>
           </div>
         </div>
@@ -142,15 +126,6 @@
       document.getElementById('critical-badge').textContent = (s.critical ?? 0) + ' critical';
     }
 
-    function buildHorizonBar(onHand, rop, severity) {
-      const target = Math.max((rop || 10) * 2, 1);
-      const pct = Math.max(6, Math.min(100, Math.round(((onHand || 0) / target) * 100)));
-      const color = severity === 'critical' ? 'var(--accent-hazard)'
-                  : severity === 'warning'  ? 'var(--accent-warn)'
-                  : 'var(--telemetry-green)';
-      return `<div class="ib-horizon-track mr-2" title="${onHand} on hand vs ${rop || 0} reorder point"><div class="ib-horizon-fill" style="width:${pct}%;background-color:${color};"></div></div>`;
-    }
-
     function renderTable(alerts) {
       const tbody = document.getElementById('alertsBody');
       if (!alerts.length) {
@@ -162,24 +137,23 @@
       tbody.innerHTML = alerts.map((a) => {
         const trendPfx = a.trend_14d > 0 ? '+' : '';
         const buyCell = a.should_buy
-          ? `<button onclick="quickRestock('${a.sku_id}', ${a.qty_to_buy})" class="ib-btn-primary" style="padding: 6px 12px;">Restock +${a.qty_to_buy}</button>`
+          ? `<button onclick="quickRestock('${sanitize(a.sku_id)}', ${a.qty_to_buy})" type="button" class="ib-btn-primary" style="padding: 5px 11px;">Restock +${a.qty_to_buy}</button>`
           : (a.severity === 'critical' || a.severity === 'warning')
             ? `<a href="/add-item" class="ib-btn-secondary" style="padding: 5px 11px;">Restock</a>`
-            : `<span class="ib-mono" style="color: var(--fg-muted);">Sufficient</span>`;
+            : `<a href="/stocks" class="ib-btn-secondary" style="padding: 5px 11px;">Inspect</a>`;
         const lowFlag = a.low_demand_flag
           ? ` <span class="ib-mono ml-1.5" style="color: var(--fg-muted);">(Slow velocity)</span>`
           : '';
+        const cov = (a.days_of_cover === undefined || a.days_of_cover === 999) ? 'N/A' : `${a.days_of_cover} days`;
         return `
         <tr>
           <td>
             <div class="font-semibold" style="color: var(--fg-ink);">${sanitize(a.product_name)}${lowFlag}</div>
-            ${a.sku_id ? `<div class="ib-mono mt-0.5" style="color: var(--fg-muted);">${sanitize(a.sku_id)}</div>` : ''}
+            ${a.sku_id ? `<div class="ib-code mt-0.5" style="color: var(--fg-muted);">${sanitize(a.sku_id)}</div>` : ''}
           </td>
-          <td class="text-right ib-data-num font-semibold">
-            ${buildHorizonBar(a.qty_on_hand, a.rop, a.severity)}<span>${a.qty_on_hand ?? 0}</span>
-          </td>
+          <td class="text-right ib-data-num font-semibold">${a.qty_on_hand ?? 0}</td>
           <td class="text-right ib-data-num" style="color: var(--fg-muted);">${a.rop ?? 0}</td>
-          <td class="text-right ib-data-num" style="color: var(--fg-muted);">${(a.days_of_cover === undefined || a.days_of_cover === 999) ? 'N/A' : a.days_of_cover + 'd'}</td>
+          <td class="text-right ib-data-num" style="color: var(--fg-secondary);">${cov}</td>
           <td class="text-right ib-data-num" style="${trendStyle(a.trend_14d)}">${trendPfx}${a.trend_14d !== undefined ? a.trend_14d + '%' : '0%'}</td>
           <td class="text-center">${SEV_BADGE[a.severity] ?? SEV_BADGE.info}</td>
           <td class="text-right">${buyCell}</td>
@@ -221,7 +195,7 @@
         <div class="px-5 py-3.5 flex items-center justify-between gap-3" style="border-bottom: 1px solid var(--border-subtle);">
           <div class="min-w-0">
             <p class="font-semibold ib-body-copy truncate m-0" style="color: var(--fg-ink);">${sanitize(a.product_name)}</p>
-            <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);"><span class="font-semibold" style="color: ${statusColor};">${a.qty_on_hand} left</span> · Reorder at ${a.rop ?? 0}</p>
+            <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);"><span class="font-semibold" style="color: ${statusColor};">${a.qty_on_hand} left</span> · ROP ${a.rop ?? 0}</p>
           </div>
           <a href="/stocks" class="ib-btn-secondary shrink-0" style="padding: 5px 11px;">Manage</a>
         </div>`;
@@ -234,12 +208,24 @@
           fetch('/api/summary'),
           fetch('/api/alerts')
         ]);
+        if (!summaryRes.ok || !alertsRes.ok) throw new Error('HTTP error');
         const summary = await summaryRes.json();
         const alerts  = await alertsRes.json();
         renderCards(summary);
         renderTable(alerts);
         renderLowStockPanel(alerts);
-      } catch (e) { console.error('Fetch error', e); }
+      } catch (e) {
+        console.error('Fetch error', e);
+        document.getElementById('alertsBody').innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 text-center">
+              <p class="ib-body-copy m-0 mb-3" style="color: var(--accent-hazard);">Could not load inventory alerts.</p>
+              <button type="button" onclick="fetchAndRender()" class="ib-btn-secondary">Retry</button>
+            </td>
+          </tr>`;
+        document.getElementById('lowStockPanel').innerHTML =
+          `<div class="px-5 py-8 text-center ib-mono" style="color: var(--fg-muted);">Unable to check stock thresholds.</div>`;
+      }
     }
 
     async function onRefresh() {
@@ -248,7 +234,8 @@
       btn.disabled = true;
       icon.classList.add('animate-spin');
       try {
-        await fetch('/api/refresh', { method: 'POST' });
+        const res = await fetch('/api/refresh', { method: 'POST' });
+        if (!res.ok) throw new Error('Refresh failed');
         await fetchAndRender();
       } catch (e) { console.error('Refresh error', e); }
       finally {

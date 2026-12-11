@@ -8,51 +8,48 @@
 
   {% include 'partials/_nav.html' %}
 
-  <!-- Main Content -->
-  <div class="flex-1 flex flex-col overflow-auto min-w-0">
+  <div class="flex-1 flex flex-col min-w-0">
 
-    <!-- Page Header -->
-    <header class="px-6 py-4 flex items-center justify-between flex-wrap gap-4 shrink-0"
-      style="background-color: var(--bg-cell); border-bottom: 1px solid var(--border-grid);">
+    <!-- Lean Architectural Page Header -->
+    <header class="ib-page-header max-w-[1440px] w-full mx-auto">
       <div>
         <h1 class="ib-macro-title">Audit History</h1>
-        <p class="ib-body-copy m-0 mt-0.5" style="color: var(--fg-muted);">Chronological ledger of operator sign-ins, stock movements, and catalog updates</p>
+        <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Chronological ledger of operator sign-ins, stock movements, and catalog updates</p>
       </div>
       <span id="log-count" class="ib-mono font-semibold" style="color: var(--fg-secondary);">{{ logs|length }} recorded events</span>
     </header>
 
-    <main class="flex-1 px-6 py-5 flex flex-col gap-4 min-h-0">
+    <main class="flex-1 px-4 sm:px-8 py-6 flex flex-col gap-4 max-w-[1440px] w-full mx-auto">
 
       <!-- Action Filter Toolbar + Search Query -->
-      <div class="flex items-center justify-between gap-3 flex-wrap shrink-0">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
 
-        <!-- Connected Segmented Filter Control -->
-        <div class="ib-tab-group flex-wrap">
-          <button data-filter="ALL" onclick="setFilter('ALL')" type="button" class="filter-tab ib-tab-btn active">All events</button>
-          <button data-filter="LOGIN" onclick="setFilter('LOGIN')" type="button" class="filter-tab ib-tab-btn">Sign in</button>
-          <button data-filter="LOGOUT" onclick="setFilter('LOGOUT')" type="button" class="filter-tab ib-tab-btn">Sign out</button>
-          <button data-filter="CREATE" onclick="setFilter('CREATE')" type="button" class="filter-tab ib-tab-btn">Created</button>
-          <button data-filter="UPDATE" onclick="setFilter('UPDATE')" type="button" class="filter-tab ib-tab-btn">Updated</button>
-          <button data-filter="RESTOCK" onclick="setFilter('RESTOCK')" type="button" class="filter-tab ib-tab-btn">Restocked</button>
-          <button data-filter="SALE" onclick="setFilter('SALE')" type="button" class="filter-tab ib-tab-btn">Sales</button>
-          <button data-filter="DELETE" onclick="setFilter('DELETE')" type="button" class="filter-tab ib-tab-btn">Deleted</button>
+        <div class="ib-tab-group flex-wrap" role="group" aria-label="Filter by event type">
+          <button data-filter="ALL" onclick="setFilter('ALL')" type="button" aria-pressed="true" class="filter-tab ib-tab-btn active">All events</button>
+          <button data-filter="LOGIN" onclick="setFilter('LOGIN')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Sign in</button>
+          <button data-filter="LOGOUT" onclick="setFilter('LOGOUT')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Sign out</button>
+          <button data-filter="CREATE" onclick="setFilter('CREATE')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Created</button>
+          <button data-filter="UPDATE" onclick="setFilter('UPDATE')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Updated</button>
+          <button data-filter="RESTOCK" onclick="setFilter('RESTOCK')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Restocked</button>
+          <button data-filter="SALE" onclick="setFilter('SALE')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Sales</button>
+          <button data-filter="DELETE" onclick="setFilter('DELETE')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Deleted</button>
         </div>
 
-        <!-- Search Input -->
         <div class="relative flex items-center ml-auto">
-          <svg class="w-4 h-4 absolute left-3 pointer-events-none" style="color: var(--fg-muted);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <svg class="w-4 h-4 absolute left-3 pointer-events-none" style="color: var(--fg-muted);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
           </svg>
-          <input type="text" id="auditSearch" placeholder="Filter by operator or details..."
+          <input type="text" id="auditSearch" aria-label="Filter by operator or details"
+            placeholder="Filter by operator or details..."
             class="ib-input" style="width: 240px; padding-left: 34px;">
         </div>
       </div>
 
       <!-- Ledger Table -->
-      <div class="ib-frame overflow-hidden flex-1 flex flex-col min-h-0" style="box-shadow: var(--shadow-card);">
-        <div class="overflow-auto flex-1">
+      <div class="ib-frame overflow-hidden flex flex-col">
+        <div class="overflow-x-auto">
           <table class="ib-table">
-            <thead class="sticky top-0 z-10">
+            <thead>
               <tr>
                 <th class="text-left">Timestamp (UTC)</th>
                 <th class="text-left">Operator</th>
@@ -66,28 +63,28 @@
                   data-action="{{ log.action }}"
                   data-user="{{ log.username or log.user_id }}"
                   data-details="{{ log.details }}">
-                <td class="whitespace-nowrap ib-data-num ib-mono" style="color: var(--fg-muted);">{{ log.timestamp }}</td>
+                <td class="whitespace-nowrap ib-code" style="color: var(--fg-muted);">{{ log.timestamp }}</td>
                 <td class="whitespace-nowrap font-semibold" style="color: var(--fg-ink);">
                   {{ log.username or log.user_id }}
                 </td>
                 <td class="whitespace-nowrap">
                   {% set action = log.action %}
                   {% if action == 'LOGIN' %}
-                    <span class="ib-badge-info">Sign in</span>
+                    <span class="ib-tag-neutral">Sign in</span>
                   {% elif action == 'LOGOUT' %}
-                    <span class="ib-badge-ok">Sign out</span>
+                    <span class="ib-tag-neutral">Sign out</span>
                   {% elif action == 'CREATE' %}
-                    <span class="ib-badge-info">Created</span>
+                    <span class="ib-tag-neutral">Created</span>
                   {% elif action == 'UPDATE' %}
-                    <span class="ib-badge-warning">Updated</span>
+                    <span class="ib-tag-neutral">Updated</span>
                   {% elif action == 'RESTOCK' %}
                     <span class="ib-badge-ok">Restocked</span>
                   {% elif action == 'SALE' %}
-                    <span class="ib-badge-info">Sale</span>
+                    <span class="ib-tag-neutral">Sale</span>
                   {% elif action == 'DELETE' %}
                     <span class="ib-badge-critical">Deleted</span>
                   {% else %}
-                    <span class="ib-badge-info">{{ log.action }}</span>
+                    <span class="ib-tag-neutral">{{ log.action }}</span>
                   {% endif %}
                 </td>
                 <td class="ib-body-copy" style="color: var(--fg-secondary);">{{ log.details }}</td>
@@ -102,8 +99,8 @@
         </div>
 
         <!-- Pagination Footer -->
-        <div class="px-5 py-3 flex items-center justify-between shrink-0 flex-wrap gap-3 ib-mono"
-          style="background-color: var(--bg-row-alt); border-top: 1px solid var(--border-subtle);">
+        <div class="px-5 py-3 flex items-center justify-between flex-wrap gap-3 ib-mono"
+          style="background-color: var(--bg-panel); border-top: 1px solid var(--border-grid);">
           <output id="paginationInfo" style="color: var(--fg-muted);">Showing 0 entries</output>
           <div class="flex items-center gap-2">
             <button onclick="prevPage()" id="prevBtn" type="button" class="ib-btn-secondary" style="padding: 5px 11px;" disabled>Previous</button>
@@ -151,7 +148,9 @@
       currentFilter = f;
       currentPage = 1;
       document.querySelectorAll('.filter-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.filter === f);
+        const active = btn.dataset.filter === f;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
       });
       renderPagination();
     }

@@ -1,15 +1,12 @@
-<!-- SINGLE-LINE ARCHITECTURAL TOP NAVIGATION BAR -->
+<!-- SWISS MODERNIST SINGLE-LINE TOP NAVIGATION BAR -->
 <header class="ib-topbar">
 
-  <!-- Left: Brand Wordmark & Store Switcher -->
-  <div class="flex items-center gap-5">
+  <!-- Left: Geometric Brand Mark, Wordmark & Store Switcher -->
+  <div class="flex items-center gap-4 min-w-0">
     <a href="/dashboard" class="ib-brand-wordmark">
-      <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-        style="background-color: var(--accent-primary); color: var(--accent-primary-fg);">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/>
-        </svg>
-      </div>
+      <span class="ib-brand-mark" aria-hidden="true">
+        <span class="ib-brand-mark-dot"></span>
+      </span>
       <span>FullStock</span>
     </a>
 
@@ -17,8 +14,7 @@
     <div class="flex items-center pl-4" style="border-left: 1px solid var(--border-grid);">
       <select aria-label="Active Warehouse Store"
         onchange="if(this.value === 'ADD_NEW_STORE') window.location.href='/add-store'; else window.location.href='/switch-store/' + this.value;"
-        class="ib-input cursor-pointer"
-        style="width: auto; min-width: 190px; padding: 6px 10px; font-weight: 600;">
+        class="ib-select-bare max-w-[150px] sm:max-w-none truncate">
         {% for store in user_stores %}
         <option value="{{ store.store_id }}" style="background-color: var(--bg-cell); color: var(--fg-ink);"
           {% if store.store_id == current_store_id %}selected{% endif %}>
@@ -32,40 +28,27 @@
   </div>
 
   {% if session.get('user_id') %}
-  <!-- Center: Single-Line Navigation Links -->
-  <nav class="flex items-center gap-1 overflow-x-auto" aria-label="Primary Navigation">
-    <a href="/dashboard" id="nav-dashboard" class="ib-nav-link">
-      <span>Overview</span>
-    </a>
-    <a href="/stocks" id="nav-stocks" class="ib-nav-link">
-      <span>Stock Registry</span>
-    </a>
-    <a href="/analytics" id="nav-analytics" class="ib-nav-link">
-      <span>Analytics &amp; EOQ</span>
-    </a>
-    <a href="/audit" id="nav-audit" class="ib-nav-link">
-      <span>Audit History</span>
-    </a>
-    <a href="/add-item" id="nav-add-item" class="ib-nav-link">
-      <span>Add or Restock</span>
-    </a>
+  <!-- Center: Flat Architectural Navigation Links -->
+  <nav class="ib-topbar-nav" aria-label="Primary Navigation">
+    <a href="/dashboard" id="nav-dashboard" class="ib-nav-link">Overview</a>
+    <a href="/stocks" id="nav-stocks" class="ib-nav-link">Stock Registry</a>
+    <a href="/analytics" id="nav-analytics" class="ib-nav-link">Analytics &amp; EOQ</a>
+    <a href="/audit" id="nav-audit" class="ib-nav-link">Audit History</a>
+    <a href="/add-item" id="nav-add-item" class="ib-nav-link">Add / Restock</a>
   </nav>
 
-  <!-- Right: Theme Switcher & Operator Session -->
-  <div class="flex items-center gap-2.5 shrink-0">
+  <!-- Right: Theme Toggle & Operator Session -->
+  <div class="flex items-center gap-3 shrink-0">
     <button id="themeToggle" data-theme-toggle type="button" title="Toggle light and dark theme"
-      class="ib-btn-secondary" style="padding: 6px 12px;">
-      <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-      </svg>
-      <span id="themeArchetypeLabel">Light</span>
+      class="ib-btn-secondary" style="padding: 5px 12px;">
+      <span id="themeArchetypeLabel" class="theme-label">Light</span>
     </button>
 
-    <div class="flex items-center gap-2 pl-2" style="border-left: 1px solid var(--border-grid);">
-      <span class="hidden sm:inline ib-mono font-semibold truncate max-w-[130px]" style="color: var(--fg-ink);">{{ current_user }}</span>
+    <div class="flex items-center gap-3 pl-3" style="border-left: 1px solid var(--border-grid);">
+      <span class="hidden sm:inline ib-mono truncate max-w-[140px]" style="color: var(--fg-secondary);">{{ current_user }}</span>
       <form action="/logout" method="POST" class="m-0 p-0 inline-flex">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="ib-btn-secondary" style="padding: 6px 11px;">
+        <button type="submit" class="ib-btn-secondary" style="padding: 5px 12px;">
           Sign out
         </button>
       </form>

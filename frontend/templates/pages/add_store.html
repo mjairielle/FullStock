@@ -8,21 +8,19 @@
 
   {% include 'partials/_nav.html' %}
 
-  <!-- Main Content -->
-  <div class="flex-1 flex flex-col overflow-auto min-w-0">
+  <div class="flex-1 flex flex-col min-w-0">
 
-    <!-- Page Header -->
-    <header class="px-6 py-4 flex items-center justify-between flex-wrap gap-4 shrink-0"
-      style="background-color: var(--bg-cell); border-bottom: 1px solid var(--border-grid);">
+    <!-- Lean Architectural Page Header -->
+    <header class="ib-page-header max-w-[1440px] w-full mx-auto">
       <div>
         <h1 class="ib-macro-title">New Store Location</h1>
-        <p class="ib-body-copy m-0 mt-0.5" style="color: var(--fg-muted);">Add a warehouse or retail branch to your inventory network</p>
+        <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Add a warehouse or retail branch to your inventory network</p>
       </div>
     </header>
 
-    <main class="flex-1 p-6 overflow-auto">
+    <main class="flex-1 px-4 sm:px-8 py-6 max-w-[1440px] w-full mx-auto">
       <div class="max-w-xl mx-auto">
-        <div class="ib-frame overflow-hidden" style="box-shadow: var(--shadow-card);">
+        <div class="ib-frame overflow-hidden">
           <div class="ib-panel-header">
             <div>
               <h2 class="ib-section-title">Location Details</h2>
@@ -35,9 +33,8 @@
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
               {% if error %}
-              <div class="mb-5 flex items-start gap-2.5 p-3.5 rounded-lg ib-mono"
-                   style="background-color: var(--accent-hazard-bg); border: 1px solid rgba(185, 28, 28, 0.28); color: var(--accent-hazard);">
-                <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <div class="mb-5 flex items-start gap-2.5 p-3.5 ib-mono ib-alert-error" role="alert">
+                <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                 </svg>
                 <p class="m-0">{{ error }}</p>
@@ -45,16 +42,16 @@
               {% endif %}
 
               <div>
-                <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Store or warehouse name</label>
-                <input type="text" name="store_name" required autofocus class="ib-input" placeholder="e.g. North Harbor Distribution Center">
+                <label for="store_name" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Store or warehouse name</label>
+                <input id="store_name" type="text" name="store_name" required autofocus class="ib-input" placeholder="e.g. North Harbor Distribution Center">
               </div>
 
               <div>
-                <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">City or region</label>
-                <input type="text" name="location" required class="ib-input" placeholder="e.g. Quezon City, Metro Manila">
+                <label for="location" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">City or region</label>
+                <input id="location" type="text" name="location" required class="ib-input" placeholder="e.g. Quezon City, Metro Manila">
               </div>
 
-              <div class="pt-4 flex justify-end" style="border-top: 1px solid var(--border-subtle);">
+              <div class="pt-4 flex justify-end" style="border-top: 1px solid var(--border-grid);">
                 <button type="submit" class="ib-btn-primary px-6 py-2.5">
                   Create store location
                 </button>

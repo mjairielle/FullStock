@@ -71,23 +71,28 @@ class TestUIBackendIntegration(unittest.TestCase):
         # 1. Static assets served from updated frontend
         with self.client.get("/static/css/brutalist.css") as css_resp:
             self.assertEqual(css_resp.status_code, 200)
-            self.assertIn(b"Architectural Silver", css_resp.data)
+            self.assertIn(b"Swiss Modernist", css_resp.data)
+            self.assertNotIn(b"ib-horizon-track", css_resp.data)
 
         with self.client.get("/static/js/common.js") as js_resp:
             self.assertEqual(js_resp.status_code, 200)
             self.assertIn(b"Low stock", js_resp.data)
+            self.assertNotIn(b"backdrop-blur", js_resp.data)
+            self.assertIn(b'role="dialog"', js_resp.data)
 
         # 2. Login and Register pages render with CSRF token and new UI
         login_resp = self.client.get("/login")
         self.assertEqual(login_resp.status_code, 200)
         login_html = login_resp.get_data(as_text=True)
-        self.assertIn("Plus+Jakarta+Sans", login_html)
+        self.assertIn("Inter", login_html)
         self.assertIn("Sign in to your inventory workspace", login_html)
+        self.assertIn('<label for="login_email"', login_html)
         self.assertIsNotNone(_extract_csrf_token(login_html))
 
         reg_resp = self.client.get("/register")
         self.assertEqual(reg_resp.status_code, 200)
         reg_html = reg_resp.get_data(as_text=True)
+        self.assertIn('<label for="reg_name"', reg_html)
         csrf = _extract_csrf_token(reg_html)
         self.assertIsNotNone(csrf)
 
@@ -121,6 +126,10 @@ class TestUIBackendIntegration(unittest.TestCase):
             self.assertEqual(resp.status_code, 200, f"{path} failed")
             html = resp.get_data(as_text=True)
             self.assertIn(heading, html)
+            self.assertNotIn("backdrop-blur", html)
+            self.assertNotIn("ib-horizon-track", html)
+            self.assertNotIn("Automated EOQ &amp; Reorder Point Engine", html)
+            self.assertNotIn(">Steady<", html)
             latest_csrf = _extract_csrf_token(html)
             self.assertIsNotNone(latest_csrf, f"Missing CSRF token on {path}")
 

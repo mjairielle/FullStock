@@ -8,80 +8,77 @@
 
   {% include 'partials/_nav.html' %}
 
-  <!-- Main Content -->
-  <div class="flex-1 flex flex-col overflow-auto min-w-0">
+  <div class="flex-1 flex flex-col min-w-0">
 
-    <!-- Page Header -->
-    <header class="px-6 py-4 flex items-center justify-between flex-wrap gap-4 shrink-0"
-      style="background-color: var(--bg-cell); border-bottom: 1px solid var(--border-grid);">
+    <!-- Lean Architectural Page Header -->
+    <header class="ib-page-header max-w-[1440px] w-full mx-auto">
       <div>
         <h1 class="ib-macro-title">Add or Restock Item</h1>
-        <p class="ib-body-copy m-0 mt-0.5" style="color: var(--fg-muted);">Register new catalog SKUs with EOQ parameters or record incoming stock</p>
+        <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Register new catalog SKUs with EOQ parameters or record incoming stock</p>
       </div>
-      <div class="ib-tab-group">
-        <button onclick="switchTab('new')" id="tab-new" type="button" class="ib-tab-btn active">
+      <div class="ib-tab-group" role="group" aria-label="Operation mode">
+        <button onclick="switchTab('new')" id="tab-new" type="button" aria-pressed="true" class="ib-tab-btn active">
           Create new item
         </button>
-        <button onclick="switchTab('restock')" id="tab-restock" type="button" class="ib-tab-btn">
+        <button onclick="switchTab('restock')" id="tab-restock" type="button" aria-pressed="false" class="ib-tab-btn">
           Restock existing item
         </button>
       </div>
     </header>
 
-    <main class="flex-1 p-6 overflow-auto">
+    <main class="flex-1 px-4 sm:px-8 py-6 max-w-[1440px] w-full mx-auto">
       <div class="max-w-2xl mx-auto">
 
-        <!-- Form Card Container -->
-        <div class="ib-frame overflow-hidden" style="box-shadow: var(--shadow-card);">
+        <div class="ib-frame overflow-hidden">
 
           <!-- NEW SKU PANEL -->
           <div id="panel-new" class="p-6 sm:p-7">
-            <div class="mb-5 pb-4" style="border-bottom: 1px solid var(--border-subtle);">
+            <div class="mb-5 pb-4" style="border-bottom: 1px solid var(--border-grid);">
               <h2 class="ib-section-title">New Catalog Item</h2>
               <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Specify unit cost, ordering cost, holding cost, and lead time to calibrate automatic EOQ and Reorder Point thresholds.</p>
             </div>
 
-            <div id="new-alert" class="hidden mb-5"></div>
+            <div id="new-alert" class="hidden mb-5" role="alert"></div>
 
             <div class="space-y-5">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Product name</label>
+                  <label for="new_name" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Product name</label>
                   <input type="text" id="new_name" required class="ib-input" placeholder="e.g. Ergonomic Mechanical Keyboard">
                 </div>
                 <div>
-                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Category</label>
+                  <label for="new_cat" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Category</label>
                   <input type="text" id="new_cat" required class="ib-input" placeholder="e.g. Peripherals">
                 </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Unit cost ($)</label>
+                  <label for="new_unit" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Unit cost ($)</label>
                   <input type="number" step="0.01" min="0" id="new_unit" required class="ib-input ib-data-num" placeholder="0.00">
                 </div>
                 <div>
-                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Order setup cost ($)</label>
+                  <label for="new_order" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Order setup cost ($)</label>
                   <input type="number" step="0.01" min="0" id="new_order" required class="ib-input ib-data-num" placeholder="0.00">
                 </div>
                 <div>
-                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Annual holding cost ($)</label>
+                  <label for="new_hold" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Annual holding cost ($)</label>
                   <input type="number" step="0.01" min="0" id="new_hold" required class="ib-input ib-data-num" placeholder="0.00">
                 </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Supplier lead time (days)</label>
+                  <label for="new_lead" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Supplier lead time (days)</label>
                   <input type="number" min="1" id="new_lead" required class="ib-input ib-data-num" placeholder="7">
                 </div>
                 <div>
-                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Initial quantity on hand</label>
+                  <label for="new_qty" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Initial quantity on hand</label>
                   <input type="number" min="0" id="new_qty" required class="ib-input ib-data-num" placeholder="0">
                 </div>
               </div>
 
-              <div class="pt-4 flex justify-end" style="border-top: 1px solid var(--border-subtle);">
+              <div class="pt-4 flex justify-end" style="border-top: 1px solid var(--border-grid);">
                 <button onclick="submitNewSku()" type="button" class="ib-btn-primary px-6 py-2.5">
                   Create item in registry
                 </button>
@@ -91,16 +88,16 @@
 
           <!-- RESTOCK PANEL -->
           <div id="panel-restock" class="p-6 sm:p-7 hidden">
-            <div class="mb-5 pb-4" style="border-bottom: 1px solid var(--border-subtle);">
+            <div class="mb-5 pb-4" style="border-bottom: 1px solid var(--border-grid);">
               <h2 class="ib-section-title">Restock Existing Item</h2>
               <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Select an item from the catalog or scan its barcode to log incoming inventory units.</p>
             </div>
 
-            <div id="restock-alert" class="hidden mb-5"></div>
+            <div id="restock-alert" class="hidden mb-5" role="alert"></div>
 
             <!-- Barcode Scanner -->
-            <div id="scanner-container-restock" class="hidden mb-5 p-4" style="background-color: var(--bg-row-alt); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
-              <div class="flex items-center justify-between pb-2.5 mb-3" style="border-bottom: 1px solid var(--border-subtle);">
+            <div id="scanner-container-restock" class="hidden mb-5 p-4" style="background-color: var(--bg-panel); border: 1px solid var(--border-grid);">
+              <div class="flex items-center justify-between pb-2.5 mb-3" style="border-bottom: 1px solid var(--border-grid);">
                 <span class="ib-mono font-semibold">Optical Barcode Scanner</span>
                 <button type="button" id="closeScanBtnRestock" class="ib-btn-secondary" style="padding: 3px 9px;">Close</button>
               </div>
@@ -110,9 +107,9 @@
             <div class="space-y-5">
               <div>
                 <div class="flex items-center justify-between mb-1.5">
-                  <label class="block ib-mono" style="color: var(--fg-secondary);">Select item</label>
+                  <label for="restock_sku" class="block ib-mono" style="color: var(--fg-secondary);">Select item</label>
                   <button type="button" id="scanBtnRestock" class="ib-btn-secondary" style="padding: 4px 10px;">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M3 9V5h6M3 15v4h6m6-14h6v4m0 6v4h-6"/>
                     </svg>
                     <span>Scan barcode</span>
@@ -125,16 +122,16 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Current quantity on hand</label>
+                  <label for="restock_current" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Current quantity on hand</label>
                   <input type="text" id="restock_current" disabled class="ib-input ib-data-num font-semibold" placeholder="0">
                 </div>
                 <div>
-                  <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Quantity to add</label>
+                  <label for="restock_qty" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Quantity to add</label>
                   <input type="number" id="restock_qty" required min="1" class="ib-input ib-data-num" placeholder="0">
                 </div>
               </div>
 
-              <div class="pt-4 flex justify-end" style="border-top: 1px solid var(--border-subtle);">
+              <div class="pt-4 flex justify-end" style="border-top: 1px solid var(--border-grid);">
                 <button onclick="submitRestock()" type="button" class="ib-btn-primary px-6 py-2.5">
                   Confirm restock
                 </button>
@@ -155,10 +152,7 @@
     function showAlert(id, msg, type = 'success') {
       const el = $(id);
       const isOk = type === 'success';
-      el.className = 'mb-5 flex items-center gap-2.5 p-3.5 rounded-lg ib-mono';
-      el.style.border = isOk ? '1px solid rgba(15, 118, 110, 0.25)' : '1px solid rgba(185, 28, 28, 0.28)';
-      el.style.backgroundColor = isOk ? 'var(--telemetry-green-bg)' : 'var(--accent-hazard-bg)';
-      el.style.color = isOk ? 'var(--telemetry-green)' : 'var(--accent-hazard)';
+      el.className = `mb-5 flex items-center gap-2.5 p-3.5 ib-mono ${isOk ? 'ib-alert-success' : 'ib-alert-error'}`;
       el.innerHTML = `<span class="font-semibold">${isOk ? 'Saved' : 'Error'}:</span><p class="m-0">${sanitize(msg)}</p>`;
       el.classList.remove('hidden');
       setTimeout(() => el.classList.add('hidden'), 4500);
@@ -169,13 +163,16 @@
       $('panel-new').classList.toggle('hidden', !isNew);
       $('panel-restock').classList.toggle('hidden', isNew);
       $('tab-new').classList.toggle('active', isNew);
+      $('tab-new').setAttribute('aria-pressed', String(isNew));
       $('tab-restock').classList.toggle('active', !isNew);
+      $('tab-restock').setAttribute('aria-pressed', String(!isNew));
       if (!isNew && allStocks.length === 0) fetchStocks();
     }
 
     async function fetchStocks() {
       try {
         const res = await fetch('/api/stocks');
+        if (!res.ok) throw new Error('HTTP error');
         allStocks = await res.json();
         const sel = $('restock_sku');
         sel.innerHTML = '<option value="">Select an item...</option>';
@@ -186,7 +183,10 @@
           opt.dataset.qty = s.qty_on_hand;
           sel.appendChild(opt);
         });
-      } catch (e) { console.error('Failed to fetch stocks', e); }
+      } catch (e) {
+        console.error('Failed to fetch stocks', e);
+        showAlert('restock-alert', 'Failed to load catalog items.', 'error');
+      }
     }
 
     $('restock_sku').addEventListener('change', e => {

@@ -1,92 +1,101 @@
 :root {
-  /* Architectural Silver & Cobalt Studio — Light Theme */
-  --bg-substrate: #F4F6F9;
-  --bg-panel: #E9EEF5;
+  /* Swiss Modernist Grid System — Light Theme */
+  --bg-substrate: #F7F6F2;
   --bg-cell: #FFFFFF;
-  --bg-row-alt: #F8FAFC;
-  --bg-hover: #EDF2FA;
+  --bg-panel: #EFECE6;
+  --bg-row-alt: #EFECE6;
+  --bg-hover: #F2EFE9;
 
-  --fg-ink: #0F172A;
-  --fg-secondary: #1E293B;
-  --fg-muted: #475569;
+  --fg-ink: #111110;
+  --fg-secondary: #3F3E3A;
+  --fg-muted: #6B6963;
 
-  --border-grid: #D5DFEC;
-  --border-subtle: #E2E8F0;
-  --border-focus: #1E40AF;
+  --border-strong: #111110;
+  --border-grid: #D6D2C9;
+  --border-subtle: #E6E2DA;
+  --border-focus: #C83219;
 
-  /* Deliberate Cobalt Accent & Semantic States */
-  --accent-primary: #1E40AF;
-  --accent-primary-hover: #1E3A8A;
-  --accent-primary-soft: #DBEAFE;
+  /* Monochrome Primary Action + Locked International Vermilion Accent */
+  --btn-primary-bg: #111110;
+  --btn-primary-hover: #2C2B28;
+  --btn-primary-fg: #FFFFFF;
+
+  --accent-primary: #C83219;
+  --accent-primary-hover: #A92712;
+  --accent-primary-soft: #FCECE9;
   --accent-primary-fg: #FFFFFF;
 
-  --accent-hazard: #B91C1C;
+  --accent-hazard: #C83219;
   --accent-hazard-fg: #FFFFFF;
-  --accent-hazard-bg: #FEE2E2;
+  --accent-hazard-bg: #FCECE9;
+  --accent-hazard-border: #E5B4AC;
 
-  --accent-warn: #B45309;
-  --accent-warn-bg: #FEF3C7;
+  --accent-warn: #9A5B00;
+  --accent-warn-bg: #FBF3E0;
 
-  --accent-info: #1D4ED8;
-  --accent-info-bg: #EFF6FF;
+  --accent-info: #52504A;
+  --accent-info-bg: #ECE9E2;
 
-  --telemetry-green: #0F766E;
-  --telemetry-green-bg: #CCFBF1;
+  --telemetry-green: #1B6B4B;
+  --telemetry-green-bg: #E6F3ED;
+  --telemetry-green-border: #B3D9C8;
 
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-float: 0 12px 28px -4px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+  --shadow-card: none;
+  --shadow-float: none;
 
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
+  --radius-frame: 0px;
+  --radius-control: 2px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Single versatile geometric sans family across weights + tabular numerals */
-  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Strict 3-size body discipline */
-  --text-heading: 1.0625rem; /* 17px */
-  --text-body: 0.9375rem;    /* 15px */
-  --text-sm: 0.8125rem;      /* 13px — strict floor above the fold */
+  --text-heading: 0.9375rem; /* 15px */
+  --text-body: 0.875rem;     /* 14px */
+  --text-sm: 0.8125rem;      /* 13px */
 }
 
 html.dark {
-  /* Deep Marine Ink — Dark Theme */
-  --bg-substrate: #0B111E;
-  --bg-panel: #11192B;
-  --bg-cell: #151F34;
-  --bg-row-alt: #18233A;
-  --bg-hover: #1E2C48;
+  /* Swiss Modernist Grid System — Dark Theme */
+  --bg-substrate: #121210;
+  --bg-cell: #191917;
+  --bg-panel: #22211E;
+  --bg-row-alt: #22211E;
+  --bg-hover: #2A2925;
 
-  --fg-ink: #F1F5F9;
-  --fg-secondary: #CBD5E1;
-  --fg-muted: #94A3B8;
+  --fg-ink: #F4F2EC;
+  --fg-secondary: #C9C6BE;
+  --fg-muted: #9C988F;
 
-  --border-grid: #24324D;
-  --border-subtle: #1D2940;
-  --border-focus: #3B82F6;
+  --border-strong: #F4F2EC;
+  --border-grid: #32312C;
+  --border-subtle: #262522;
+  --border-focus: #F05D43;
 
-  --accent-primary: #3B82F6;
-  --accent-primary-hover: #60A5FA;
-  --accent-primary-soft: #1E3A8A;
-  --accent-primary-fg: #FFFFFF;
+  --btn-primary-bg: #F4F2EC;
+  --btn-primary-hover: #DFDCD4;
+  --btn-primary-fg: #111110;
 
-  --accent-hazard: #F87171;
-  --accent-hazard-fg: #0B111E;
-  --accent-hazard-bg: #3B161C;
+  --accent-primary: #F05D43;
+  --accent-primary-hover: #F57A64;
+  --accent-primary-soft: #351915;
+  --accent-primary-fg: #111110;
 
-  --accent-warn: #FBBF24;
-  --accent-warn-bg: #362813;
+  --accent-hazard: #F05D43;
+  --accent-hazard-fg: #111110;
+  --accent-hazard-bg: #351915;
+  --accent-hazard-border: #6B2E24;
 
-  --accent-info: #60A5FA;
-  --accent-info-bg: #172B4D;
+  --accent-warn: #E5A93B;
+  --accent-warn-bg: #302411;
 
-  --telemetry-green: #2DD4BF;
-  --telemetry-green-bg: #113235;
+  --accent-info: #C9C6BE;
+  --accent-info-bg: #272622;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-float: 0 16px 36px -4px rgba(0, 0, 0, 0.5), 0 6px 14px -2px rgba(0, 0, 0, 0.35);
+  --telemetry-green: #4CC38A;
+  --telemetry-green-bg: #132B21;
+  --telemetry-green-border: #255740;
 }
 
 *, *::before, *::after {
@@ -94,9 +103,9 @@ html.dark {
 }
 
 html, body {
-  background-color: var(--bg-substrate) !important;
-  color: var(--fg-ink) !important;
-  font-family: var(--font-sans) !important;
+  background-color: var(--bg-substrate);
+  color: var(--fg-ink);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   margin: 0;
   padding: 0;
@@ -106,13 +115,10 @@ html, body {
   line-height: 1.5;
 }
 
-/* Single-Line Top Header + Full-Height Workspace Shell */
 body.ib-app-shell {
-  display: flex !important;
-  flex-direction: column !important;
-  min-height: 100vh !important;
-  height: 100vh !important;
-  overflow: hidden !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
 /* Browser Surface Theming */
@@ -132,7 +138,7 @@ body.ib-app-shell {
 
 ::-webkit-scrollbar-thumb {
   background: var(--border-grid);
-  border-radius: 9999px;
+  border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -146,16 +152,16 @@ input, select, textarea, button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--border-focus) !important;
-  outline-offset: 2px !important;
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
-/* Top Navigation Bar (Single compact line, noticeable brand masthead presence) */
+/* Top Navigation Bar */
 .ib-topbar {
   background-color: var(--bg-cell);
   border-bottom: 1px solid var(--border-grid);
-  padding: 0 24px;
-  min-height: 60px;
+  padding: 0 32px;
+  min-height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -164,11 +170,18 @@ input, select, textarea, button {
   z-index: 30;
 }
 
+.ib-topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  overflow-x: auto;
+}
+
 .ib-brand-wordmark {
   font-family: var(--font-display);
-  font-size: 1.375rem; /* 22px — noticeably stronger presence than menu links */
+  font-size: 1.0625rem;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   color: var(--fg-ink);
   text-decoration: none;
   display: inline-flex;
@@ -177,41 +190,89 @@ input, select, textarea, button {
   white-space: nowrap;
 }
 
-.ib-nav-link {
-  font-family: var(--font-sans) !important;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--fg-muted);
-  padding: 7px 12px;
-  border-radius: var(--radius-md);
+.ib-brand-mark {
+  width: 24px;
+  height: 24px;
+  background-color: var(--btn-primary-bg);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ib-brand-mark-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--accent-primary);
+}
+
+.ib-nav-link {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+  height: 56px;
+  padding: 0 2px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  display: inline-flex;
+  align-items: center;
   text-decoration: none;
-  transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  transition: color 140ms var(--ease), border-color 140ms var(--ease);
   white-space: nowrap;
 }
 
 .ib-nav-link:hover {
-  background-color: var(--bg-hover);
   color: var(--fg-ink);
 }
 
 .nav-active {
-  background-color: var(--accent-primary-soft) !important;
-  color: var(--accent-primary) !important;
-  font-weight: 600 !important;
+  color: var(--fg-ink);
+  font-weight: 600;
+  border-bottom-color: var(--accent-primary);
 }
 
-html.dark .nav-active {
-  background-color: var(--accent-primary-soft) !important;
-  color: #93C5FD !important;
+@media (max-width: 900px) {
+  .ib-topbar {
+    padding: 8px 16px 0;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    gap: 10px;
+  }
+
+  .ib-topbar-nav {
+    order: 3;
+    width: 100%;
+    border-top: 1px solid var(--border-subtle);
+    gap: 18px;
+  }
+
+  .ib-nav-link {
+    height: 40px;
+  }
 }
 
-/* Typography Hierarchy: Primary H1 + Strict 3-Size Body Scale */
+/* Lean Architectural Page Header (on substrate, not boxed) */
+.ib-page-header {
+  padding: 28px 32px 20px;
+  border-bottom: 1px solid var(--border-grid);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .ib-page-header {
+    padding: 20px 16px 16px;
+  }
+}
+
+/* Typography Hierarchy */
 .ib-macro-title {
-  font-family: var(--font-display) !important;
-  font-size: 1.625rem; /* 26px architectural page H1 */
+  font-family: var(--font-display);
+  font-size: 1.625rem;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.03em;
@@ -220,54 +281,82 @@ html.dark .nav-active {
 }
 
 .ib-section-title {
-  font-family: var(--font-display) !important;
-  font-size: var(--text-heading); /* Step 1: 17px */
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
   font-weight: 600;
   line-height: 1.35;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   color: var(--fg-ink);
   margin: 0;
 }
 
+.ib-kpi-label {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  margin: 0;
+}
+
 .ib-kpi-number {
-  font-family: var(--font-display) !important;
-  font-size: 1.625rem; /* Matches H1 display scale with tabular numerals */
+  font-family: var(--font-display);
+  font-size: 2rem;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.05;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   color: var(--fg-ink);
 }
 
 .ib-body-copy {
-  font-size: var(--text-body); /* Step 2: 15px */
+  font-size: var(--text-body);
   line-height: 1.5;
   max-width: 65ch;
 }
 
 .ib-mono {
-  font-family: var(--font-sans) !important;
-  font-size: var(--text-sm); /* Step 3: 13px */
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
-.ib-data-num {
-  font-family: var(--font-sans) !important;
+.ib-code {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
-/* Architectural Containers (Zero nested card-in-card cages) */
+.ib-data-num {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hairline Architectural Grids & Flat Frames */
+.ib-hairline-grid {
+  display: grid;
+  gap: 1px;
+  background-color: var(--border-grid);
+  border: 1px solid var(--border-grid);
+}
+
+.ib-hairline-cell {
+  background-color: var(--bg-cell);
+}
+
 .ib-frame {
   border: 1px solid var(--border-grid);
   background-color: var(--bg-cell);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-frame);
 }
 
 .ib-panel-header {
   background-color: var(--bg-cell);
-  border-bottom: 1px solid var(--border-subtle);
-  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-grid);
+  padding: 15px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -277,34 +366,29 @@ html.dark .nav-active {
 /* Buttons */
 .ib-btn-primary, .ib-btn-secondary, .ib-btn-hazard {
   white-space: nowrap;
-  font-family: var(--font-sans) !important;
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: 600;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   text-decoration: none;
-  transition: background-color 160ms var(--ease), border-color 160ms var(--ease),
-              color 160ms var(--ease), transform 140ms var(--ease);
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
 }
 
 .ib-btn-primary {
-  background-color: var(--accent-primary);
-  color: var(--accent-primary-fg);
-  border: 1px solid var(--accent-primary);
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border: 1px solid var(--btn-primary-bg);
   padding: 8px 15px;
 }
 
 .ib-btn-primary:hover:not(:disabled) {
-  background-color: var(--accent-primary-hover);
-  border-color: var(--accent-primary-hover);
-}
-
-.ib-btn-primary:active:not(:disabled) {
-  transform: translateY(0.5px);
+  background-color: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
 }
 
 .ib-btn-primary:disabled {
@@ -316,7 +400,7 @@ html.dark .nav-active {
   background-color: var(--bg-cell);
   color: var(--fg-secondary);
   border: 1px solid var(--border-grid);
-  padding: 7px 14px;
+  padding: 7px 13px;
 }
 
 .ib-btn-secondary:hover:not(:disabled) {
@@ -333,10 +417,10 @@ html.dark .nav-active {
 .ib-btn-hazard {
   background-color: var(--accent-hazard-bg);
   color: var(--accent-hazard);
-  border: 1px solid rgba(185, 28, 28, 0.25);
+  border: 1px solid var(--accent-hazard-border);
   font-weight: 600;
   gap: 6px;
-  padding: 7px 14px;
+  padding: 7px 13px;
 }
 
 .ib-btn-hazard:hover:not(:disabled) {
@@ -350,13 +434,13 @@ html.dark .nav-active {
   background-color: var(--bg-cell);
   color: var(--fg-ink);
   border: 1px solid var(--border-grid);
-  border-radius: var(--radius-md);
-  font-family: var(--font-sans) !important;
+  border-radius: var(--radius-control);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
   padding: 8px 12px;
   width: 100%;
   outline: none;
-  transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+  transition: border-color 140ms var(--ease);
 }
 
 .ib-input::placeholder {
@@ -366,13 +450,35 @@ html.dark .nav-active {
 
 .ib-input:focus {
   border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px var(--accent-primary-soft);
 }
 
 .ib-input:disabled {
   background-color: var(--bg-panel);
   color: var(--fg-muted);
   cursor: not-allowed;
+}
+
+.ib-select-bare {
+  background-color: transparent;
+  color: var(--fg-ink);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 5px 8px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+}
+
+.ib-select-bare:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-grid);
+}
+
+.ib-select-bare:focus {
+  border-color: var(--border-focus);
 }
 
 /* Tables */
@@ -382,17 +488,19 @@ html.dark .nav-active {
 }
 
 .ib-table th {
-  background-color: var(--bg-row-alt);
+  background-color: var(--bg-panel);
   color: var(--fg-muted);
-  font-family: var(--font-sans) !important;
-  font-size: var(--text-sm);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
   font-weight: 600;
-  padding: 11px 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 10px 16px;
   border-bottom: 1px solid var(--border-grid);
 }
 
 .ib-table td {
-  padding: 12px 16px;
+  padding: 13px 16px;
   border-bottom: 1px solid var(--border-subtle);
   font-size: var(--text-body);
   color: var(--fg-ink);
@@ -405,25 +513,25 @@ html.dark .nav-active {
 
 .ib-table tbody tr {
   background-color: var(--bg-cell);
-  transition: background-color 140ms var(--ease);
+  transition: background-color 120ms var(--ease);
 }
 
 .ib-table tbody tr:hover {
   background-color: var(--bg-hover);
 }
 
-/* Semantic Status Cells (Strictly for genuine data table status cells) */
-.ib-badge-critical, .ib-badge-warning, .ib-badge-info, .ib-badge-ok {
+/* Semantic Status Tags (Sharp 2px Rectangles + Square Markers) */
+.ib-badge-critical, .ib-badge-warning, .ib-badge-info, .ib-badge-ok, .ib-tag-neutral {
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-sans) !important;
-  font-size: var(--text-sm);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
   font-weight: 600;
-  border-radius: 9999px;
-  padding: 2px 10px;
-  line-height: 1.4;
+  border-radius: var(--radius-control);
+  padding: 3px 8px;
+  line-height: 1.35;
 }
 
 .ib-badge-critical::before,
@@ -434,7 +542,8 @@ html.dark .nav-active {
   display: inline-block;
   width: 6px;
   height: 6px;
-  border-radius: 9999px;
+  border-radius: 0;
+  flex-shrink: 0;
 }
 
 .ib-badge-critical {
@@ -461,6 +570,27 @@ html.dark .nav-active {
 }
 .ib-badge-ok::before { background-color: var(--telemetry-green); }
 
+.ib-tag-neutral {
+  background-color: var(--bg-panel);
+  color: var(--fg-secondary);
+  border: 1px solid var(--border-grid);
+}
+
+/* Alert Banners */
+.ib-alert-error {
+  background-color: var(--accent-hazard-bg);
+  border: 1px solid var(--accent-hazard-border);
+  color: var(--accent-hazard);
+  border-radius: var(--radius-control);
+}
+
+.ib-alert-success {
+  background-color: var(--telemetry-green-bg);
+  border: 1px solid var(--telemetry-green-border);
+  color: var(--telemetry-green);
+  border-radius: var(--radius-control);
+}
+
 /* Dropdown Menu Items */
 .ib-menu-item, .ib-menu-item-danger {
   display: flex;
@@ -469,15 +599,15 @@ html.dark .nav-active {
   width: 100%;
   text-align: left;
   padding: 8px 12px;
-  font-family: var(--font-sans) !important;
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
   border: none;
   background-color: transparent;
   color: var(--fg-secondary);
-  border-radius: var(--radius-sm);
-  transition: background-color 140ms var(--ease), color 140ms var(--ease);
+  border-radius: 0;
+  transition: background-color 120ms var(--ease), color 120ms var(--ease);
 }
 
 .ib-menu-item:hover {
@@ -494,51 +624,37 @@ html.dark .nav-active {
   color: var(--accent-hazard);
 }
 
-/* Connected Segmented Toggle (Non-button selection control for modes/tabs/periods) */
+/* Connected Segmented Toggle */
 .ib-tab-group {
   display: inline-flex;
   background-color: var(--bg-panel);
-  padding: 3px;
-  border-radius: var(--radius-md);
+  padding: 2px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--border-grid);
   gap: 2px;
 }
 
 .ib-tab-btn {
-  padding: 6px 14px;
-  border-radius: var(--radius-sm);
+  padding: 6px 13px;
+  border-radius: var(--radius-control);
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--fg-muted);
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   cursor: pointer;
-  transition: background-color 160ms var(--ease), color 160ms var(--ease),
-              box-shadow 160ms var(--ease);
+  transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+}
+
+.ib-tab-btn:hover:not(.active) {
+  color: var(--fg-ink);
 }
 
 .ib-tab-btn.active {
   background-color: var(--bg-cell);
   color: var(--fg-ink);
   font-weight: 600;
-  box-shadow: var(--shadow-card);
-}
-
-/* Inline Depletion Horizon Bar */
-.ib-horizon-track {
-  width: 60px;
-  height: 5px;
-  background-color: var(--bg-panel);
-  border-radius: 9999px;
-  overflow: hidden;
-  display: inline-block;
-  vertical-align: middle;
-}
-
-.ib-horizon-fill {
-  height: 100%;
-  border-radius: 9999px;
-  transition: width 220ms var(--ease);
+  border-color: var(--border-grid);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -8,19 +8,17 @@
 
   {% include 'partials/_nav.html' %}
 
-  <!-- Main Operational Content -->
-  <div class="flex-1 flex flex-col overflow-auto min-w-0">
+  <div class="flex-1 flex flex-col min-w-0">
 
-    <!-- Page Header (Single primary CTA button) -->
-    <header class="px-6 py-4 flex items-center justify-between flex-wrap gap-4 shrink-0"
-      style="background-color: var(--bg-cell); border-bottom: 1px solid var(--border-grid);">
+    <!-- Lean Architectural Page Header -->
+    <header class="ib-page-header max-w-[1440px] w-full mx-auto">
       <div>
         <h1 class="ib-macro-title">Stock Registry</h1>
-        <p class="ib-body-copy m-0 mt-0.5" style="color: var(--fg-muted);">Complete SKU catalog, barcode lookup, and inventory transactions</p>
+        <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Complete SKU catalog, barcode lookup, and inventory transactions</p>
       </div>
       <div>
         <a href="/add-item" class="ib-btn-primary">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
           </svg>
           <span>Add or restock item</span>
@@ -29,26 +27,27 @@
     </header>
 
     <!-- Barcode Scanner Module -->
-    <div id="scanner-container" class="hidden mx-6 mt-4 ib-frame p-4 max-w-md" style="box-shadow: var(--shadow-card);">
-      <div class="flex items-center justify-between pb-2.5 mb-3" style="border-bottom: 1px solid var(--border-subtle);">
+    <div id="scanner-container" class="hidden mx-4 sm:mx-8 mt-5 ib-frame p-4 max-w-md">
+      <div class="flex items-center justify-between pb-2.5 mb-3" style="border-bottom: 1px solid var(--border-grid);">
         <h2 class="ib-section-title">Optical Barcode Scanner</h2>
         <button id="closeScanBtn" type="button" class="ib-btn-secondary" style="padding: 4px 10px;">Close</button>
       </div>
       <div id="reader" style="width:100%;"></div>
     </div>
 
-    <main class="flex-1 px-6 py-5 flex flex-col gap-4 min-h-0">
+    <main class="flex-1 px-4 sm:px-8 py-6 flex flex-col gap-4 max-w-[1440px] w-full mx-auto">
 
       <!-- Filter / Sort / Search Toolbar -->
-      <div class="flex items-center justify-between gap-3 flex-wrap shrink-0">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
         <div class="flex items-center gap-2.5 flex-wrap">
 
           <!-- Search Input -->
           <div class="relative flex items-center">
-            <svg class="w-4 h-4 absolute left-3 pointer-events-none" style="color: var(--fg-muted);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <svg class="w-4 h-4 absolute left-3 pointer-events-none" style="color: var(--fg-muted);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
             </svg>
-            <input type="text" id="searchInput" placeholder="Search product, SKU, or category..."
+            <input type="text" id="searchInput" aria-label="Search product, SKU, or category"
+              placeholder="Search product, SKU, or category..."
               class="ib-input" style="width: 260px; padding-left: 34px;">
           </div>
 
@@ -71,7 +70,7 @@
           </select>
 
           <button id="scanBtn" type="button" class="ib-btn-secondary">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 9V5h6M3 15v4h6m6-14h6v4m0 6v4h-6M8 12h.01M12 12h4"/>
             </svg>
             <span>Scan barcode</span>
@@ -83,18 +82,18 @@
       </div>
 
       <!-- Master SKU Registry Table -->
-      <div class="ib-frame overflow-hidden flex-1 flex flex-col min-h-0" style="box-shadow: var(--shadow-card);">
-        <div class="overflow-auto flex-1">
+      <div class="ib-frame overflow-hidden flex flex-col">
+        <div class="overflow-x-auto">
           <table class="ib-table">
-            <thead class="sticky top-0 z-10">
+            <thead>
               <tr>
                 <th class="text-left">Product &amp; SKU</th>
                 <th class="text-left">Category</th>
                 <th class="text-right">Unit Cost</th>
                 <th class="text-right">On Hand</th>
-                <th class="text-right">Reorder Point</th>
+                <th class="text-right">ROP</th>
                 <th class="text-right">Coverage</th>
-                <th class="text-right">14d Velocity</th>
+                <th class="text-right">14d Trend</th>
                 <th class="text-center">Status</th>
                 <th class="text-right">Actions</th>
               </tr>
@@ -106,8 +105,8 @@
         </div>
 
         <!-- Bottom Summary Bar -->
-        <div class="px-5 py-3 flex items-center justify-between gap-6 shrink-0 flex-wrap ib-mono"
-          style="background-color: var(--bg-row-alt); border-top: 1px solid var(--border-subtle);">
+        <div class="px-5 py-3 flex items-center justify-between gap-6 flex-wrap ib-mono"
+          style="background-color: var(--bg-panel); border-top: 1px solid var(--border-grid);">
           <div class="flex items-center gap-6 flex-wrap">
             <div class="flex items-center gap-2">
               <span style="color: var(--fg-muted);">Total valuation:</span>
@@ -122,21 +121,21 @@
               <output id="stat-total" class="ib-data-num font-semibold" style="color: var(--fg-ink);">0</output>
             </div>
           </div>
-          <span class="hidden md:inline" style="color: var(--fg-muted);">Automated EOQ &amp; Reorder Point Engine</span>
         </div>
       </div>
 
     </main>
   </div>
 
-  <!-- Minimalist Edit SKU Modal -->
+  <!-- Edit SKU Modal -->
   <div id="editModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-    <div class="absolute inset-0 backdrop-blur-[2px]" style="background-color: rgba(11, 17, 30, 0.48);" onclick="closeEditModal()"></div>
-    <div class="relative ib-frame w-full max-w-md overflow-hidden" style="box-shadow: var(--shadow-float);">
+    <div class="absolute inset-0" style="background-color: rgba(17, 17, 16, 0.52);" onclick="closeEditModal()"></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-title"
+         class="relative ib-frame w-full max-w-md overflow-hidden" style="border-color: var(--border-strong);">
       <div class="ib-panel-header">
         <h3 class="ib-section-title" id="modal-title">Edit Item Details</h3>
         <button onclick="closeEditModal()" type="button" class="ib-btn-secondary" style="padding: 4px 9px;" aria-label="Close modal">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
           </svg>
         </button>
@@ -144,27 +143,26 @@
       <div class="p-5 space-y-4">
         <input type="hidden" id="edit_sku_id">
         <div>
-          <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Product name</label>
+          <label for="edit_product_name" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Product name</label>
           <input type="text" id="edit_product_name" class="ib-input">
         </div>
         <div>
-          <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Category</label>
+          <label for="edit_category" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Category</label>
           <input type="text" id="edit_category" class="ib-input">
         </div>
         <div class="grid grid-cols-2 gap-3.5">
           <div>
-            <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Unit cost ($)</label>
+            <label for="edit_unit_cost" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Unit cost ($)</label>
             <input type="number" step="0.01" min="0" id="edit_unit_cost" class="ib-input ib-data-num">
           </div>
           <div>
-            <label class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Quantity on hand</label>
+            <label for="edit_qty" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Quantity on hand</label>
             <input type="number" min="0" id="edit_qty" class="ib-input ib-data-num">
           </div>
         </div>
-        <div id="edit-error" class="hidden p-3 rounded-md ib-mono"
-             style="background-color: var(--accent-hazard-bg); border: 1px solid rgba(185, 28, 28, 0.28); color: var(--accent-hazard);"></div>
+        <div id="edit-error" class="hidden p-3 ib-mono ib-alert-error" role="alert"></div>
       </div>
-      <div class="px-5 py-3.5 flex gap-2.5 justify-end" style="background-color: var(--bg-row-alt); border-top: 1px solid var(--border-subtle);">
+      <div class="px-5 py-3.5 flex gap-2.5 justify-end" style="background-color: var(--bg-panel); border-top: 1px solid var(--border-grid);">
         <button onclick="closeEditModal()" type="button" class="ib-btn-secondary">Cancel</button>
         <button onclick="submitEdit()" type="button" class="ib-btn-primary">Save changes</button>
       </div>
@@ -175,6 +173,7 @@
     let allStocks = [];
     let stockById = new Map();
     let html5QrcodeScanner = null;
+    let _editReturnFocus = null;
 
     function updateStats() {
       let totalVal = 0;
@@ -191,11 +190,21 @@
     async function fetchStocks() {
       try {
         const res = await fetch('/api/stocks');
+        if (!res.ok) throw new Error('HTTP error');
         allStocks = await res.json();
         stockById = new Map(allStocks.map(s => [s.sku_id, s]));
         updateStats();
         applyFilters();
-      } catch (e) { console.error('Failed to fetch stocks', e); }
+      } catch (e) {
+        console.error('Failed to fetch stocks', e);
+        document.getElementById('stocksBody').innerHTML = `
+          <tr>
+            <td colspan="9" class="py-10 text-center">
+              <p class="ib-body-copy m-0 mb-3" style="color: var(--accent-hazard);">Could not load stock registry.</p>
+              <button type="button" onclick="fetchStocks()" class="ib-btn-secondary">Retry</button>
+            </td>
+          </tr>`;
+      }
     }
 
     function applyFilters() {
@@ -233,33 +242,35 @@
       } else {
         tbody.innerHTML = stocks.map((s) => {
           const trendPfx = s.trend_14d > 0 ? '+' : '';
+          const cov = (s.days_of_cover === undefined || s.days_of_cover === 999) ? 'N/A' : `${s.days_of_cover} days`;
+          const sid = sanitize(s.sku_id);
           return `
           <tr>
             <td>
               <p class="font-semibold m-0" style="color: var(--fg-ink);">${sanitize(s.product_name)}</p>
-              <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">${sanitize(s.sku_id)}</p>
+              <p class="ib-code m-0 mt-0.5" style="color: var(--fg-muted);">${sid}</p>
             </td>
             <td class="ib-mono" style="color: var(--fg-secondary);">${sanitize(s.category) || 'Uncategorized'}</td>
             <td class="text-right ib-data-num">$${(s.unit_cost || 0).toFixed(2)}</td>
             <td class="text-right ib-data-num font-semibold">${s.qty_on_hand}</td>
             <td class="text-right ib-data-num" style="color: var(--fg-muted);">${s.rop ?? 0}</td>
-            <td class="text-right ib-data-num" style="color: var(--fg-muted);">${(s.days_of_cover === undefined || s.days_of_cover === 999) ? 'N/A' : s.days_of_cover + 'd'}</td>
+            <td class="text-right ib-data-num" style="color: var(--fg-secondary);">${cov}</td>
             <td class="text-right ib-data-num" style="${trendStyle(s.trend_14d)}">${trendPfx}${s.trend_14d !== undefined ? s.trend_14d + '%' : '0%'}</td>
             <td class="text-center">${SEV_BADGE[s.severity] ?? SEV_BADGE.info}</td>
             <td class="text-right">
               <div class="relative inline-block" data-kebab>
-                <button onclick="toggleKebab(this)" type="button" class="ib-btn-secondary" style="padding: 5px 10px;">
+                <button onclick="toggleKebab(this)" type="button" aria-haspopup="menu" aria-expanded="false" class="ib-btn-secondary" style="padding: 5px 10px;">
                   <span>Actions</span>
-                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                   </svg>
                 </button>
-                <div class="kebab-menu hidden fixed z-40 ib-frame w-44 p-1.5" style="box-shadow: var(--shadow-float);">
-                  <button onclick="promptSell('${s.sku_id}')" type="button" class="ib-menu-item">Record sale</button>
-                  <button onclick="promptRestock('${s.sku_id}')" type="button" class="ib-menu-item">Restock item</button>
-                  <button onclick="openEditModal('${s.sku_id}')" type="button" class="ib-menu-item">Edit details</button>
+                <div role="menu" class="kebab-menu hidden fixed z-40 ib-frame w-44 p-1" style="border-color: var(--border-strong);">
+                  <button onclick="promptSell('${sid}')" type="button" role="menuitem" class="ib-menu-item">Record sale</button>
+                  <button onclick="promptRestock('${sid}')" type="button" role="menuitem" class="ib-menu-item">Restock item</button>
+                  <button onclick="openEditModal('${sid}')" type="button" role="menuitem" class="ib-menu-item">Edit details</button>
                   <div class="my-1" style="height: 1px; background-color: var(--border-subtle);"></div>
-                  <button onclick="deleteSku('${s.sku_id}')" type="button" class="ib-menu-item-danger">Delete item</button>
+                  <button onclick="deleteSku('${sid}')" type="button" role="menuitem" class="ib-menu-item-danger">Delete item</button>
                 </div>
               </div>
             </td>
@@ -273,6 +284,7 @@
 
     function closeAllKebabs() {
       document.querySelectorAll('.kebab-menu').forEach(m => m.classList.add('hidden'));
+      document.querySelectorAll('[data-kebab] > button').forEach(b => b.setAttribute('aria-expanded', 'false'));
     }
 
     function toggleKebab(btn) {
@@ -281,6 +293,7 @@
       closeAllKebabs();
       if (!wasHidden) return;
       menu.classList.remove('hidden');
+      btn.setAttribute('aria-expanded', 'true');
       const rect = btn.getBoundingClientRect();
       const menuW = menu.offsetWidth || 176;
       const menuH = menu.offsetHeight || 160;
@@ -291,6 +304,14 @@
 
     document.addEventListener('click', e => {
       if (!e.target.closest('[data-kebab]')) closeAllKebabs();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeAllKebabs();
+        const editModal = document.getElementById('editModal');
+        if (editModal && !editModal.classList.contains('hidden')) closeEditModal();
+      }
     });
 
     async function _postSkuAction(url, payload) {
@@ -363,6 +384,7 @@
     }
 
     function openEditModal(skuId) {
+      _editReturnFocus = document.activeElement;
       closeAllKebabs();
       const s = stockById.get(skuId);
       if (!s) return;
@@ -375,10 +397,15 @@
       errEl.textContent = '';
       errEl.classList.add('hidden');
       document.getElementById('editModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('edit_product_name').focus(), 0);
     }
 
     function closeEditModal() {
       document.getElementById('editModal').classList.add('hidden');
+      if (_editReturnFocus && typeof _editReturnFocus.focus === 'function') {
+        _editReturnFocus.focus();
+      }
+      _editReturnFocus = null;
     }
 
     async function submitEdit() {
@@ -411,7 +438,7 @@
     });
     document.getElementById('filterStatus').addEventListener('change', applyFilters);
     document.getElementById('sortBy').addEventListener('change', applyFilters);
-    document.getElementById('stocksBody').closest('.overflow-auto').addEventListener('scroll', closeAllKebabs, { passive: true });
+    document.getElementById('stocksBody').closest('.overflow-x-auto').addEventListener('scroll', closeAllKebabs, { passive: true });
     window.addEventListener('resize', closeAllKebabs);
 
     document.getElementById('scanBtn').addEventListener('click', async () => {
