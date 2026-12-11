@@ -71,7 +71,7 @@ class TestUIBackendIntegration(unittest.TestCase):
         # 1. Static assets served from updated frontend
         with self.client.get("/static/css/brutalist.css") as css_resp:
             self.assertEqual(css_resp.status_code, 200)
-            self.assertIn(b"Swiss Modernist", css_resp.data)
+            self.assertIn(b"Industrial-Brutalist", css_resp.data)
             self.assertNotIn(b"ib-horizon-track", css_resp.data)
 
         with self.client.get("/static/js/common.js") as js_resp:
@@ -84,7 +84,7 @@ class TestUIBackendIntegration(unittest.TestCase):
         login_resp = self.client.get("/login")
         self.assertEqual(login_resp.status_code, 200)
         login_html = login_resp.get_data(as_text=True)
-        self.assertIn("Inter", login_html)
+        self.assertIn("Space+Grotesk", login_html)
         self.assertIn("Sign in to your inventory workspace", login_html)
         self.assertIn('<label for="login_email"', login_html)
         self.assertIsNotNone(_extract_csrf_token(login_html))
@@ -257,6 +257,75 @@ class TestUIBackendIntegration(unittest.TestCase):
         logout_resp = self.client.post("/logout", data={"csrf_token": logout_csrf}, follow_redirects=False)
         self.assertEqual(logout_resp.status_code, 302)
         self.assertTrue(logout_resp.headers["Location"].endswith("/login"))
+
+    def test_csrf_missing_session_recovery_and_no_store_headers(self):
+        # 1. Auth HTML pages disallow caching; static CSS does not
+        for path in ("/login", "/register"):
+            resp = self.client.get(path)
+            self.assertEqual(resp.status_code, 200)
+            self.assertIn("no-store", resp.headers.get("Cache-Control", ""))
+
+        css_resp = self.client.get("/static/css/brutalist.css")
+        self.assertEqual(css_resp.status_code, 200)
+        self.assertNotIn("no-store", css_resp.headers.get("Cache-Control", ""))
+        css_resp.close()
+
+        # 2. Simulate missing session cookie on POST /login and POST /register
+        stale_token = _extract_csrf_token(self.client.get("/login").get_data(as_text=True))
+        self.assertIsNotNone(stale_token)
+
+        fresh_client = self.app_mod.app.test_client()
+        login_400 = fresh_client.post(
+            "/login",
+            data={"csrf_token": stale_token, "email": "op@example.com", "password": "Password123!"},
+        )
+        self.assertEqual(login_400.status_code, 400)
+        login_400_html = login_400.get_data(as_text=True)
+        self.assertIn("Your session expired or was reset. Please try again.", login_400_html)
+        self.assertNotIn("The CSRF session token is missing.", login_400_html)
+        self.assertIn("Sign in to your inventory workspace", login_400_html)
+
+        reg_client = self.app_mod.app.test_client()
+        reg_400 = reg_client.post(
+            "/register",
+            data={
+                "csrf_token": stale_token,
+                "name": "Retry Operator",
+                "email": "retry@example.com",
+                "password": "Password123!",
+                "confirm_password": "Password123!",
+            },
+        )
+        self.assertEqual(reg_400.status_code, 400)
+        reg_400_html = reg_400.get_data(as_text=True)
+        self.assertIn("Your session expired or was reset. Please try again.", reg_400_html)
+        self.assertNotIn("The CSRF session token is missing.", reg_400_html)
+        self.assertIn("Create your operator account", reg_400_html)
+
+        # Fresh CSRF token + session cookie issued on 400 allows immediate retry
+        fresh_csrf = _extract_csrf_token(reg_400_html)
+        self.assertIsNotNone(fresh_csrf)
+        reg_retry = reg_client.post(
+            "/register",
+            data={
+                "csrf_token": fresh_csrf,
+                "name": "Retry Operator",
+                "email": "retry@example.com",
+                "password": "Password123!",
+                "confirm_password": "Password123!",
+            },
+            follow_redirects=False,
+        )
+        self.assertEqual(reg_retry.status_code, 302)
+        self.assertTrue(reg_retry.headers["Location"].endswith("/dashboard"))
+
+        # 3. API CSRF failures return JSON 400 instead of HTML
+        api_client = self.app_mod.app.test_client()
+        api_resp = api_client.post("/api/refresh", json={})
+        self.assertEqual(api_resp.status_code, 400)
+        api_json = api_resp.get_json()
+        self.assertEqual(api_json["status"], "error")
+        self.assertIn("error", api_json)
 
 
 if __name__ == "__main__":

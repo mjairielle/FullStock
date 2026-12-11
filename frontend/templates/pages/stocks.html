@@ -10,19 +10,21 @@
 
   <div class="flex-1 flex flex-col min-w-0">
 
-    <!-- Lean Architectural Page Header -->
-    <header class="ib-page-header max-w-[1440px] w-full mx-auto">
-      <div>
-        <h1 class="ib-macro-title">Stock Registry</h1>
-        <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Complete SKU catalog, barcode lookup, and inventory transactions</p>
-      </div>
-      <div>
-        <a href="/add-item" class="ib-btn-primary">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
-          </svg>
-          <span>Add or restock item</span>
-        </a>
+    <!-- Full-Bleed Architectural Page Header -->
+    <header class="ib-page-header">
+      <div class="ib-page-header-inner">
+        <div>
+          <h1 class="ib-macro-title">Stock Registry</h1>
+          <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Complete SKU catalog, barcode lookup, and inventory transactions</p>
+        </div>
+        <div>
+          <a href="/add-item" class="ib-btn-primary">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Add or restock item</span>
+          </a>
+        </div>
       </div>
     </header>
 
@@ -106,7 +108,7 @@
 
         <!-- Bottom Summary Bar -->
         <div class="px-5 py-3 flex items-center justify-between gap-6 flex-wrap ib-mono"
-          style="background-color: var(--bg-panel); border-top: 1px solid var(--border-grid);">
+          style="background-color: var(--bg-panel); border-top: 2px solid var(--border-strong);">
           <div class="flex items-center gap-6 flex-wrap">
             <div class="flex items-center gap-2">
               <span style="color: var(--fg-muted);">Total valuation:</span>
@@ -129,9 +131,9 @@
 
   <!-- Edit SKU Modal -->
   <div id="editModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-    <div class="absolute inset-0" style="background-color: rgba(17, 17, 16, 0.52);" onclick="closeEditModal()"></div>
+    <div class="absolute inset-0" style="background-color: rgba(12, 13, 13, 0.65);" onclick="closeEditModal()"></div>
     <div role="dialog" aria-modal="true" aria-labelledby="modal-title"
-         class="relative ib-frame w-full max-w-md overflow-hidden" style="border-color: var(--border-strong);">
+         class="relative ib-frame ib-frame-monolith w-full max-w-md overflow-hidden">
       <div class="ib-panel-header">
         <h3 class="ib-section-title" id="modal-title">Edit Item Details</h3>
         <button onclick="closeEditModal()" type="button" class="ib-btn-secondary" style="padding: 4px 9px;" aria-label="Close modal">
@@ -162,7 +164,7 @@
         </div>
         <div id="edit-error" class="hidden p-3 ib-mono ib-alert-error" role="alert"></div>
       </div>
-      <div class="px-5 py-3.5 flex gap-2.5 justify-end" style="background-color: var(--bg-panel); border-top: 1px solid var(--border-grid);">
+      <div class="px-5 py-3.5 flex gap-2.5 justify-end" style="background-color: var(--bg-panel); border-top: 2px solid var(--border-strong);">
         <button onclick="closeEditModal()" type="button" class="ib-btn-secondary">Cancel</button>
         <button onclick="submitEdit()" type="button" class="ib-btn-primary">Save changes</button>
       </div>
@@ -265,7 +267,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                   </svg>
                 </button>
-                <div role="menu" class="kebab-menu hidden fixed z-40 ib-frame w-44 p-1" style="border-color: var(--border-strong);">
+                <div role="menu" class="kebab-menu hidden fixed z-40 ib-frame w-44 p-1" style="box-shadow: 4px 4px 0 var(--border-strong);">
                   <button onclick="promptSell('${sid}')" type="button" role="menuitem" class="ib-menu-item">Record sale</button>
                   <button onclick="promptRestock('${sid}')" type="button" role="menuitem" class="ib-menu-item">Restock item</button>
                   <button onclick="openEditModal('${sid}')" type="button" role="menuitem" class="ib-menu-item">Edit details</button>

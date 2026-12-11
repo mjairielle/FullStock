@@ -11,35 +11,37 @@
 
   <div class="flex-1 flex flex-col min-w-0">
 
-    <!-- Lean Architectural Page Header -->
-    <header class="ib-page-header max-w-[1440px] w-full mx-auto">
-      <div>
-        <h1 class="ib-macro-title">Replenishment &amp; Demand Intelligence</h1>
-        <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Deterministic sawtooth replenishment cycles, demand forecasts, and Pareto revenue analysis</p>
-      </div>
-
-      <div class="flex items-center gap-3 flex-wrap">
-        <div class="ib-tab-group" role="group" aria-label="Analytics view">
-          <button onclick="switchTab('inventory')" id="tab-btn-inventory" type="button" aria-pressed="true" class="ib-tab-btn active">
-            Replenishment Cycle Model
-          </button>
-          <button onclick="switchTab('overview')" id="tab-btn-overview" type="button" aria-pressed="false" class="ib-tab-btn">
-            Sales &amp; Revenue Tiers
-          </button>
+    <!-- Full-Bleed Architectural Page Header -->
+    <header class="ib-page-header">
+      <div class="ib-page-header-inner">
+        <div>
+          <h1 class="ib-macro-title">Replenishment &amp; Demand Intelligence</h1>
+          <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Deterministic sawtooth replenishment cycles, demand forecasts, and Pareto revenue analysis</p>
         </div>
 
-        <div id="header-controls" class="hidden flex items-center gap-2.5 flex-wrap">
-          <div class="ib-tab-group" role="group" aria-label="Sales window">
-            <button data-period="7" onclick="setPeriod(7)" type="button" aria-pressed="false" class="period-btn ib-tab-btn">7d</button>
-            <button data-period="30" onclick="setPeriod(30)" type="button" aria-pressed="true" class="period-btn ib-tab-btn active">30d</button>
-            <button data-period="90" onclick="setPeriod(90)" type="button" aria-pressed="false" class="period-btn ib-tab-btn">90d</button>
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="ib-tab-group" role="group" aria-label="Analytics view">
+            <button onclick="switchTab('inventory')" id="tab-btn-inventory" type="button" aria-pressed="true" class="ib-tab-btn active">
+              Replenishment Cycle Model
+            </button>
+            <button onclick="switchTab('overview')" id="tab-btn-overview" type="button" aria-pressed="false" class="ib-tab-btn">
+              Sales &amp; Revenue Tiers
+            </button>
           </div>
-          <button onclick="exportReport()" type="button" class="ib-btn-primary">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 15v4H3v-4m4-5l5 5 5-5m-5 5V3"/>
-            </svg>
-            <span>Export CSV</span>
-          </button>
+
+          <div id="header-controls" class="hidden flex items-center gap-2.5 flex-wrap">
+            <div class="ib-tab-group" role="group" aria-label="Sales window">
+              <button data-period="7" onclick="setPeriod(7)" type="button" aria-pressed="false" class="period-btn ib-tab-btn">7d</button>
+              <button data-period="30" onclick="setPeriod(30)" type="button" aria-pressed="true" class="period-btn ib-tab-btn active">30d</button>
+              <button data-period="90" onclick="setPeriod(90)" type="button" aria-pressed="false" class="period-btn ib-tab-btn">90d</button>
+            </div>
+            <button onclick="exportReport()" type="button" class="ib-btn-primary">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 15v4H3v-4m4-5l5 5 5-5m-5 5V3"/>
+              </svg>
+              <span>Export CSV</span>
+            </button>
+          </div>
         </div>
       </div>
     </header>
@@ -78,7 +80,7 @@
               <output id="risk-count" class="ib-kpi-number block" style="font-size: 2.5rem; color: var(--accent-hazard);">0</output>
               <p class="ib-body-copy mt-2 mb-0" style="color: var(--fg-muted);">Catalog SKUs requiring an immediate replenishment order</p>
             </div>
-            <div class="p-4" style="background-color: var(--bg-panel); border-top: 1px solid var(--border-grid);">
+            <div class="p-4" style="background-color: var(--bg-panel); border-top: 2px solid var(--border-strong);">
               <a href="/dashboard" class="ib-btn-hazard w-full py-2">
                 Review critical alerts
               </a>
@@ -173,7 +175,7 @@
           </div>
 
           <!-- 2-Column Readout for ROP & EOQ via hairline grid -->
-          <div class="ib-hairline-grid grid-cols-1 md:grid-cols-2" style="border-left: none; border-right: none; border-top: none;">
+          <div class="ib-hairline-grid grid-cols-1 md:grid-cols-2" style="border-left: none; border-right: none; border-top: none; box-shadow: none;">
             <div class="ib-hairline-cell p-6">
               <h3 class="ib-kpi-label">Reorder Point Threshold</h3>
               <output id="inv-rop" class="ib-kpi-number block mt-2" style="color: var(--accent-hazard);">0 units</output>
@@ -228,12 +230,12 @@
     function getThemeTokens() {
       const isDark = document.documentElement.classList.contains('dark');
       return {
-        ink:      isDark ? '#F4F2EC' : '#111110',
-        inkHover: isDark ? '#C9C6BE' : '#3F3E3A',
-        fill:     isDark ? 'rgba(244, 242, 236, 0.08)' : 'rgba(17, 17, 16, 0.06)',
-        muted:    isDark ? '#9C988F' : '#6B6963',
-        grid:     isDark ? '#262522' : '#E6E2DA',
-        hazard:   isDark ? '#F05D43' : '#C83219'
+        ink:      isDark ? '#F2F4F0' : '#0E0F0F',
+        inkHover: isDark ? '#FF5A26' : '#E84C1E',
+        fill:     isDark ? 'rgba(242, 244, 240, 0.08)' : 'rgba(14, 15, 15, 0.08)',
+        muted:    isDark ? '#929891' : '#4E5250',
+        grid:     isDark ? '#262A28' : '#C7CBC4',
+        hazard:   isDark ? '#FF5A26' : '#E84C1E'
       };
     }
 
@@ -283,11 +285,11 @@
             y: {
               beginAtZero: true,
               grid: { color: tokens.grid },
-              ticks: { color: tokens.muted, font: { family: "'Inter', sans-serif", size: 12 } }
+              ticks: { color: tokens.muted, font: { family: "'Space Grotesk', sans-serif", size: 13 } }
             },
             x: {
               grid: { display: false },
-              ticks: { color: tokens.muted, font: { family: "'Inter', sans-serif", size: 12 }, maxTicksLimit: 10 }
+              ticks: { color: tokens.muted, font: { family: "'Space Grotesk', sans-serif", size: 13 }, maxTicksLimit: 10 }
             }
           }
         }
@@ -321,7 +323,7 @@
               </p>
               <p class="ib-body-copy mt-1 mb-0" style="color: var(--fg-muted);">${sanitize(f.message)}</p>
             </div>
-            <span class="ib-tag-neutral ib-code shrink-0">${f.predicted_14d ?? 0} units / 14d</span>
+            <span class="ib-code font-semibold shrink-0" style="color: var(--fg-ink);">${f.predicted_14d ?? 0} units / 14d</span>
           </li>`
         ).join('');
       } catch (e) {
@@ -525,8 +527,9 @@
               showLine: true,
               stepped: false,
               tension: 0,
-              borderWidth: 2,
-              pointRadius: 2
+              borderWidth: 2.5,
+              pointStyle: 'rect',
+              pointRadius: 3
             },
             {
               label: 'Reorder Point (ROP)',
@@ -535,7 +538,7 @@
               borderDash: [5, 5],
               showLine: true,
               pointRadius: 0,
-              borderWidth: 1.8
+              borderWidth: 2
             }
           ]
         },
@@ -545,16 +548,16 @@
           scales: {
             x: {
               type: 'linear',
-              title: { display: true, text: 'Cycle Time (Days)', color: tokens.muted, font: { family: "'Inter', sans-serif", size: 12, weight: '600' } },
+              title: { display: true, text: 'Cycle Time (Days)', color: tokens.muted, font: { family: "'Space Grotesk', sans-serif", size: 13, weight: '600' } },
               grid: { color: tokens.grid },
-              ticks: { color: tokens.muted, font: { family: "'Inter', sans-serif", size: 12 } }
+              ticks: { color: tokens.muted, font: { family: "'Space Grotesk', sans-serif", size: 13 } }
             },
             y: {
-              title: { display: true, text: 'Stock Units', color: tokens.muted, font: { family: "'Inter', sans-serif", size: 12, weight: '600' } },
+              title: { display: true, text: 'Stock Units', color: tokens.muted, font: { family: "'Space Grotesk', sans-serif", size: 13, weight: '600' } },
               beginAtZero: true,
               max: Q + SS + (Q * 0.12),
               grid: { color: tokens.grid },
-              ticks: { color: tokens.muted, font: { family: "'Inter', sans-serif", size: 12 } }
+              ticks: { color: tokens.muted, font: { family: "'Space Grotesk', sans-serif", size: 13 } }
             }
           },
           plugins: {

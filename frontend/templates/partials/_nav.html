@@ -1,4 +1,4 @@
-<!-- SWISS MODERNIST SINGLE-LINE TOP NAVIGATION BAR -->
+<!-- INDUSTRIAL-BRUTALIST SINGLE-LINE TOP NAVIGATION BAR -->
 <header class="ib-topbar">
 
   <!-- Left: Geometric Brand Mark, Wordmark & Store Switcher -->
@@ -11,7 +11,7 @@
     </a>
 
     {% if session.get('user_id') %}
-    <div class="flex items-center pl-4" style="border-left: 1px solid var(--border-grid);">
+    <div class="flex items-center pl-4" style="border-left: 2px solid var(--border-strong);">
       <select aria-label="Active Warehouse Store"
         onchange="if(this.value === 'ADD_NEW_STORE') window.location.href='/add-store'; else window.location.href='/switch-store/' + this.value;"
         class="ib-select-bare max-w-[150px] sm:max-w-none truncate">
@@ -44,7 +44,7 @@
       <span id="themeArchetypeLabel" class="theme-label">Light</span>
     </button>
 
-    <div class="flex items-center gap-3 pl-3" style="border-left: 1px solid var(--border-grid);">
+    <div class="flex items-center gap-3 pl-3" style="border-left: 2px solid var(--border-strong);">
       <span class="hidden sm:inline ib-mono truncate max-w-[140px]" style="color: var(--fg-secondary);">{{ current_user }}</span>
       <form action="/logout" method="POST" class="m-0 p-0 inline-flex">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

@@ -10,19 +10,21 @@
 
   <div class="flex-1 flex flex-col min-w-0">
 
-    <!-- Lean Architectural Page Header -->
-    <header class="ib-page-header max-w-[1440px] w-full mx-auto">
-      <div>
-        <h1 class="ib-macro-title">Add or Restock Item</h1>
-        <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Register new catalog SKUs with EOQ parameters or record incoming stock</p>
-      </div>
-      <div class="ib-tab-group" role="group" aria-label="Operation mode">
-        <button onclick="switchTab('new')" id="tab-new" type="button" aria-pressed="true" class="ib-tab-btn active">
-          Create new item
-        </button>
-        <button onclick="switchTab('restock')" id="tab-restock" type="button" aria-pressed="false" class="ib-tab-btn">
-          Restock existing item
-        </button>
+    <!-- Full-Bleed Architectural Page Header -->
+    <header class="ib-page-header">
+      <div class="ib-page-header-inner">
+        <div>
+          <h1 class="ib-macro-title">Add or Restock Item</h1>
+          <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Register new catalog SKUs with EOQ parameters or record incoming stock</p>
+        </div>
+        <div class="ib-tab-group" role="group" aria-label="Operation mode">
+          <button onclick="switchTab('new')" id="tab-new" type="button" aria-pressed="true" class="ib-tab-btn active">
+            Create new item
+          </button>
+          <button onclick="switchTab('restock')" id="tab-restock" type="button" aria-pressed="false" class="ib-tab-btn">
+            Restock existing item
+          </button>
+        </div>
       </div>
     </header>
 
@@ -33,7 +35,7 @@
 
           <!-- NEW SKU PANEL -->
           <div id="panel-new" class="p-6 sm:p-7">
-            <div class="mb-5 pb-4" style="border-bottom: 1px solid var(--border-grid);">
+            <div class="mb-5 pb-4" style="border-bottom: 2px solid var(--border-strong);">
               <h2 class="ib-section-title">New Catalog Item</h2>
               <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Specify unit cost, ordering cost, holding cost, and lead time to calibrate automatic EOQ and Reorder Point thresholds.</p>
             </div>
@@ -88,7 +90,7 @@
 
           <!-- RESTOCK PANEL -->
           <div id="panel-restock" class="p-6 sm:p-7 hidden">
-            <div class="mb-5 pb-4" style="border-bottom: 1px solid var(--border-grid);">
+            <div class="mb-5 pb-4" style="border-bottom: 2px solid var(--border-strong);">
               <h2 class="ib-section-title">Restock Existing Item</h2>
               <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Select an item from the catalog or scan its barcode to log incoming inventory units.</p>
             </div>

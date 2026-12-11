@@ -19,22 +19,50 @@
     </button>
   </header>
 
-  <!-- Centered Authentication Frame -->
+  <!-- Asymmetric Architectural Slab -->
   <main class="flex-1 flex items-center justify-center p-4 sm:p-8">
-    <div class="w-full max-w-md ib-frame overflow-hidden" style="border-top: 2px solid var(--border-strong);">
+    <div class="max-w-5xl w-full ib-frame-monolith grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
 
-      <div class="p-6 sm:p-7" style="border-bottom: 1px solid var(--border-grid);">
-        <h1 class="ib-macro-title">
-          Sign in to your inventory workspace
-        </h1>
-        <p class="ib-body-copy mt-2 mb-0" style="color: var(--fg-muted);">
-          Manage stock levels, reorder thresholds, and replenishment cycles across all store locations.
-        </p>
-      </div>
+      <!-- Left Architectural Monolith -->
+      <section class="lg:col-span-6 p-8 sm:p-10 flex flex-col justify-between gap-8 border-b-2 lg:border-b-0 lg:border-r-2"
+        style="background-color: var(--monolith-bg); color: var(--monolith-fg); border-color: var(--border-strong);">
+        <div>
+          <h1 class="ib-auth-title">
+            Sign in to your inventory workspace
+          </h1>
+          <p class="ib-body-copy mt-4 mb-0" style="color: var(--monolith-muted);">
+            Track multi-store stock balances, reorder thresholds, and deterministic replenishment cycles from one floor console.
+          </p>
+        </div>
 
-      <div class="p-6 sm:p-7">
+        <!-- Minimalist EOQ Sawtooth Diagram -->
+        <div class="pt-6" style="border-top: 1px solid rgba(255, 255, 255, 0.16);">
+          <svg viewBox="0 0 420 150" class="w-full h-auto block" fill="none" aria-hidden="true">
+            <line x1="16" y1="22" x2="404" y2="22" stroke="#2D3130" stroke-width="1"/>
+            <line x1="16" y1="54" x2="404" y2="54" stroke="#2D3130" stroke-width="1"/>
+            <line x1="16" y1="86" x2="404" y2="86" stroke="#2D3130" stroke-width="1"/>
+            <line x1="16" y1="118" x2="404" y2="118" stroke="#5E6460" stroke-width="1.5"/>
+            <line x1="16" y1="22" x2="16" y2="132" stroke="#5E6460" stroke-width="1.5"/>
+
+            <!-- Signal Safety Orange Reorder Point Line -->
+            <line x1="16" y1="92" x2="404" y2="92" stroke="#FF5A26" stroke-width="2" stroke-dasharray="6 5"/>
+
+            <!-- Sawtooth Replenishment Cycle -->
+            <polyline points="16,28 136,118 136,28 264,118 264,28 392,118"
+              stroke="#F5F6F3" stroke-width="2.5" stroke-linejoin="miter"/>
+
+            <!-- Reorder Trigger Markers -->
+            <rect x="97" y="88" width="8" height="8" fill="#FF5A26"/>
+            <rect x="223" y="88" width="8" height="8" fill="#FF5A26"/>
+            <rect x="351" y="88" width="8" height="8" fill="#FF5A26"/>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Right Form Panel -->
+      <section class="lg:col-span-6 p-8 sm:p-10 flex flex-col justify-center" style="background-color: var(--bg-cell);">
         {% if error %}
-        <div class="mb-5 flex items-start gap-2.5 p-3.5 ib-mono ib-alert-error" role="alert">
+        <div class="mb-6 flex items-start gap-2.5 p-3.5 ib-mono ib-alert-error" role="alert">
           <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
           </svg>
@@ -55,14 +83,14 @@
             <input id="login_password" type="password" name="password" required class="ib-input" placeholder="Enter your password">
           </div>
 
-          <div class="pt-1">
+          <div class="pt-2">
             <button type="submit" class="ib-btn-primary w-full py-2.5">
               Sign in
             </button>
           </div>
         </form>
 
-        <div class="flex items-center gap-3 my-5">
+        <div class="flex items-center gap-3 my-6">
           <div class="flex-1" style="height: 1px; background-color: var(--border-grid);"></div>
           <span class="ib-mono" style="color: var(--fg-muted);">or continue with</span>
           <div class="flex-1" style="height: 1px; background-color: var(--border-grid);"></div>
@@ -78,18 +106,19 @@
           <span>Continue with Google</span>
         </a>
 
-        <div class="mt-6 pt-4 text-center" style="border-top: 1px solid var(--border-grid);">
+        <div class="mt-6 pt-5 text-center" style="border-top: 1px solid var(--border-grid);">
           <p class="ib-mono m-0" style="color: var(--fg-muted);">
             New to FullStock?
             <a href="/register" class="font-semibold no-underline hover:underline ml-1" style="color: var(--accent-primary);">Create account</a>
           </p>
         </div>
-      </div>
+      </section>
 
     </div>
   </main>
 
-  <footer class="w-full px-4 sm:px-8 py-3 flex items-center justify-between ib-mono" style="border-top: 1px solid var(--border-grid); color: var(--fg-muted);">
+  <footer class="w-full px-4 sm:px-8 py-3.5 flex items-center justify-between ib-mono"
+    style="background-color: var(--bg-cell); border-top: 2px solid var(--border-strong); color: var(--fg-muted);">
     <span>FullStock Inventory Management</span>
     <span>Multi-Store EOQ &amp; Replenishment</span>
   </footer>

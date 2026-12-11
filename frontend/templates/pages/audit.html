@@ -10,13 +10,15 @@
 
   <div class="flex-1 flex flex-col min-w-0">
 
-    <!-- Lean Architectural Page Header -->
-    <header class="ib-page-header max-w-[1440px] w-full mx-auto">
-      <div>
-        <h1 class="ib-macro-title">Audit History</h1>
-        <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Chronological ledger of operator sign-ins, stock movements, and catalog updates</p>
+    <!-- Full-Bleed Architectural Page Header -->
+    <header class="ib-page-header">
+      <div class="ib-page-header-inner">
+        <div>
+          <h1 class="ib-macro-title">Audit History</h1>
+          <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Chronological ledger of operator sign-ins, stock movements, and catalog updates</p>
+        </div>
+        <span id="log-count" class="ib-mono font-semibold" style="color: var(--fg-secondary);">{{ logs|length }} recorded events</span>
       </div>
-      <span id="log-count" class="ib-mono font-semibold" style="color: var(--fg-secondary);">{{ logs|length }} recorded events</span>
     </header>
 
     <main class="flex-1 px-4 sm:px-8 py-6 flex flex-col gap-4 max-w-[1440px] w-full mx-auto">
@@ -24,7 +26,7 @@
       <!-- Action Filter Toolbar + Search Query -->
       <div class="flex items-center justify-between gap-3 flex-wrap">
 
-        <div class="ib-tab-group flex-wrap" role="group" aria-label="Filter by event type">
+        <div class="ib-tab-group overflow-x-auto max-w-full" role="group" aria-label="Filter by event type">
           <button data-filter="ALL" onclick="setFilter('ALL')" type="button" aria-pressed="true" class="filter-tab ib-tab-btn active">All events</button>
           <button data-filter="LOGIN" onclick="setFilter('LOGIN')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Sign in</button>
           <button data-filter="LOGOUT" onclick="setFilter('LOGOUT')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Sign out</button>
@@ -100,7 +102,7 @@
 
         <!-- Pagination Footer -->
         <div class="px-5 py-3 flex items-center justify-between flex-wrap gap-3 ib-mono"
-          style="background-color: var(--bg-panel); border-top: 1px solid var(--border-grid);">
+          style="background-color: var(--bg-panel); border-top: 2px solid var(--border-strong);">
           <output id="paginationInfo" style="color: var(--fg-muted);">Showing 0 entries</output>
           <div class="flex items-center gap-2">
             <button onclick="prevPage()" id="prevBtn" type="button" class="ib-btn-secondary" style="padding: 5px 11px;" disabled>Previous</button>

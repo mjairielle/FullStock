@@ -24,7 +24,7 @@ from flask import (
     url_for,
 )
 from flask_talisman import Talisman
-from flask_wtf.csrf import CSRFProtect
+from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -76,7 +76,7 @@ app.wsgi_app = ProxyFix(
 )
 
 # ── Security Config ──────────────────────────────────────────────
-_secret_key = os.environ.get("SECRET_KEY")
+_secret_key = (os.environ.get("SECRET_KEY") or "").strip()
 if not _secret_key:
     if os.environ.get("FLASK_DEBUG") != "1":
         print(
@@ -120,6 +120,24 @@ Talisman(
 )
 
 
+@app.errorhandler(CSRFError)
+def handle_csrf_error(e):
+    app.logger.warning(
+        "CSRF validation failed on %s: %s", request.path, e.description
+    )
+    if request.path.startswith("/api/") or request.is_json:
+        return _err(
+            "Session expired or invalid security token. Please refresh and try again.",
+            400,
+        )
+    msg = "Your session expired or was reset. Please try again."
+    if request.path == "/register":
+        return render_template("auth/register.html", error=msg), 400
+    if request.path == "/add-store" and "user_id" in session:
+        return render_template("pages/add_store.html", error=msg), 400
+    return render_template("auth/login.html", error=msg), 400
+
+
 @app.before_request
 def _open_db_scope():
     g._db_token = begin_request_session()
@@ -128,6 +146,8 @@ def _open_db_scope():
 @app.after_request
 def _commit_db_scope(response):
     commit_request_session()
+    if response.mimetype == "text/html":
+        response.headers.setdefault("Cache-Control", "no-store")
     return response
 
 

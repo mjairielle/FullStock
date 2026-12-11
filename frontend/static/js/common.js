@@ -115,9 +115,9 @@ function showActionModal(opts) {
     modal.id = 'ib-action-modal';
     modal.className = 'fixed inset-0 z-50 hidden flex items-center justify-center p-4';
     modal.innerHTML = `
-      <div class="absolute inset-0" style="background-color: rgba(17, 17, 16, 0.52);" data-modal-close></div>
+      <div class="absolute inset-0" style="background-color: rgba(12, 13, 13, 0.65);" data-modal-close></div>
       <div role="dialog" aria-modal="true" aria-labelledby="ib-modal-title"
-           class="relative ib-frame w-full max-w-md overflow-hidden" style="border-color: var(--border-strong);">
+           class="relative ib-frame ib-frame-monolith w-full max-w-md overflow-hidden">
         <div class="ib-panel-header">
           <h3 id="ib-modal-title" class="ib-section-title"></h3>
           <button type="button" data-modal-close class="ib-btn-secondary" style="padding: 4px 9px;" aria-label="Close modal">
