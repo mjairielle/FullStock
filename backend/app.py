@@ -1,3 +1,4 @@
+import hashlib
 import math
 import os
 import re
@@ -90,6 +91,27 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(minutes=30)
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 86400
+
+_ASSET_HASH_CACHE = {}
+
+
+def static_asset(filename):
+    path = os.path.join(app.static_folder, filename)
+    try:
+        mtime_ns = os.stat(path).st_mtime_ns
+        cached = _ASSET_HASH_CACHE.get(filename)
+        if cached and cached[0] == mtime_ns:
+            digest = cached[1]
+        else:
+            with open(path, "rb") as fh:
+                digest = hashlib.sha256(fh.read()).hexdigest()[:10]
+            _ASSET_HASH_CACHE[filename] = (mtime_ns, digest)
+    except OSError:
+        digest = "1"
+    return url_for("static", filename=filename, v=digest)
+
+
+app.jinja_env.globals["static_asset"] = static_asset
 
 csrf = CSRFProtect(app)
 

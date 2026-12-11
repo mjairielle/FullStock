@@ -563,6 +563,17 @@ input, select, textarea, button {
   cursor: not-allowed;
 }
 
+.ib-input:-webkit-autofill,
+.ib-input:-webkit-autofill:hover {
+  -webkit-text-fill-color: var(--fg-ink);
+  box-shadow: 0 0 0 1000px var(--bg-cell) inset;
+}
+
+.ib-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--fg-ink);
+  box-shadow: 0 0 0 1000px var(--bg-cell) inset, 3px 3px 0 var(--accent-primary-soft);
+}
+
 .ib-select-bare {
   background-color: transparent;
   color: var(--fg-ink);

@@ -85,6 +85,8 @@ class TestUIBackendIntegration(unittest.TestCase):
         self.assertEqual(login_resp.status_code, 200)
         login_html = login_resp.get_data(as_text=True)
         self.assertIn("Space+Grotesk", login_html)
+        self.assertRegex(login_html, r'/static/css/brutalist\.css\?v=[0-9a-f]{10}')
+        self.assertRegex(login_html, r'/static/js/common\.js\?v=[0-9a-f]{10}')
         self.assertIn("Sign in to your inventory workspace", login_html)
         self.assertIn('<label for="login_email"', login_html)
         self.assertIsNotNone(_extract_csrf_token(login_html))
