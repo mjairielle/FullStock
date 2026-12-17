@@ -1,0 +1,635 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "/home/jai/Documents/GitHub/FullStock",
+  "unit": "backend/services/",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "services-rs",
+  "exports": [
+    {
+      "name": "check_stock_alert",
+      "file": "backend/services/alerts.py",
+      "line": 15,
+      "params": [
+        {
+          "name": "sku_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "store_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "metrics",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "qty_on_hand",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "get_buy_recommendation",
+      "file": "backend/services/alerts.py",
+      "line": 33,
+      "params": [
+        {
+          "name": "sku_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "store_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "metrics",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "qty_on_hand",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_severity",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "build_alert",
+      "file": "backend/services/alerts.py",
+      "line": 69,
+      "params": [
+        {
+          "name": "sku_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "store_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "_sku",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_qty_on_hand",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_metrics",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "daily_demand_simple",
+      "file": "backend/services/calculations.py",
+      "line": 43,
+      "params": [
+        {
+          "name": "sku_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "store_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "days",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "30"
+        },
+        {
+          "name": "_sales",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "daily_demand_weighted",
+      "file": "backend/services/calculations.py",
+      "line": 49,
+      "params": [
+        {
+          "name": "sku_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "store_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "days",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "30"
+        },
+        {
+          "name": "_sales",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "calc_safety_stock",
+      "file": "backend/services/calculations.py",
+      "line": 57,
+      "params": [
+        {
+          "name": "sku_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "store_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "service_level",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false,
+          "default": "0.95"
+        },
+        {
+          "name": "_sales",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_sku",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "calc_eoq",
+      "file": "backend/services/calculations.py",
+      "line": 83,
+      "params": [
+        {
+          "name": "sku_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "store_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "_sales",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_sku",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_daily_demand",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "calc_rop",
+      "file": "backend/services/calculations.py",
+      "line": 101,
+      "params": [
+        {
+          "name": "sku_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "store_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "_sales",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_sku",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_safety_stock",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_daily_demand",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "calc_days_of_cover",
+      "file": "backend/services/calculations.py",
+      "line": 124,
+      "params": [
+        {
+          "name": "sku_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "store_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "_sales",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_qty_on_hand",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_daily_demand",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "calc_trend",
+      "file": "backend/services/calculations.py",
+      "line": 143,
+      "params": [
+        {
+          "name": "sku_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "store_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "window1",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "14"
+        },
+        {
+          "name": "window2",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "14"
+        },
+        {
+          "name": "_sales",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "calc_all_metrics",
+      "file": "backend/services/calculations.py",
+      "line": 160,
+      "params": [
+        {
+          "name": "sku_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "store_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "_sku",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_sales_30d",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_qty_on_hand",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_persist",
+          "ts_type": "boolean",
+          "optional": true,
+          "rest": false,
+          "default": "True"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "get_fresh_metrics_map",
+      "file": "backend/services/calculations.py",
+      "line": 205,
+      "params": [
+        {
+          "name": "store_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "_records",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "predict_demand",
+      "file": "backend/services/ml_forecasting.py",
+      "line": 45,
+      "params": [
+        {
+          "name": "sku_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "store_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "days_ahead",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "14"
+        },
+        {
+          "name": "_sales",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        },
+        {
+          "name": "_metrics",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "fallback_prediction",
+      "file": "backend/services/ml_forecasting.py",
+      "line": 84,
+      "params": [
+        {
+          "name": "sku_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "store_id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "days_ahead",
+          "ts_type": "int",
+          "optional": true,
+          "rest": false,
+          "default": "14"
+        },
+        {
+          "name": "_metrics",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None"
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "run_all_alerts",
+      "file": "backend/services/alerts.py",
+      "line": 104,
+      "reason": "bulk DB orchestration; moves to sqlx in Wave 2"
+    },
+    {
+      "name": "get_metrics_cached",
+      "file": "backend/services/calculations.py",
+      "line": 217,
+      "reason": "reads DB directly; moves to sqlx in Wave 2"
+    },
+    {
+      "name": "get_metrics",
+      "file": "backend/services/calculations.py",
+      "line": 227,
+      "reason": "reads/writes DB directly; moves to sqlx in Wave 2"
+    },
+    {
+      "name": "refresh_all_metrics",
+      "file": "backend/services/calculations.py",
+      "line": 236,
+      "reason": "bulk DB orchestration; moves to sqlx in Wave 2"
+    }
+  ],
+  "float_tolerance": 1e-9,
+  "end_state": "scaffold"
+}

@@ -449,21 +449,26 @@
       }
     }
 
+    function applyInventoryData(data) {
+      const select = document.getElementById('sku-select');
+      allStocksData = data;
+      if (!allStocksData.length) {
+        select.innerHTML = '<option value="">No items in this store</option>';
+        document.getElementById('inv-rop').textContent = '0 units';
+        document.getElementById('inv-eoq').textContent = '0 units';
+        if (sawtoothChartInstance) { sawtoothChartInstance.destroy(); sawtoothChartInstance = null; }
+        return;
+      }
+      select.innerHTML = allStocksData.map(s => `<option value="${sanitize(s.sku_id)}">${sanitize(s.product_name)} (${sanitize(s.sku_id)})</option>`).join('');
+      renderInventoryControl();
+    }
+
     async function loadInventoryData() {
       const select = document.getElementById('sku-select');
       try {
         const res = await fetch('/api/stocks');
         if (!res.ok) throw new Error('HTTP error');
-        allStocksData = await res.json();
-        if (!allStocksData.length) {
-          select.innerHTML = '<option value="">No items in this store</option>';
-          document.getElementById('inv-rop').textContent = '0 units';
-          document.getElementById('inv-eoq').textContent = '0 units';
-          if (sawtoothChartInstance) { sawtoothChartInstance.destroy(); sawtoothChartInstance = null; }
-          return;
-        }
-        select.innerHTML = allStocksData.map(s => `<option value="${sanitize(s.sku_id)}">${sanitize(s.product_name)} (${sanitize(s.sku_id)})</option>`).join('');
-        renderInventoryControl();
+        applyInventoryData(await res.json());
       } catch (e) {
         console.error(e);
         select.innerHTML = '<option value="">Failed to load items</option>';
@@ -577,8 +582,15 @@
       }
     });
 
+    {% if initial_data_json %}<script>window.__FULLSTOCK_INIT__ = {{ initial_data_json | safe }};</script>{% endif %}
     document.addEventListener('DOMContentLoaded', () => {
-      loadInventoryData();
+      const init = window.__FULLSTOCK_INIT__;
+      if (Array.isArray(init)) {
+        delete window.__FULLSTOCK_INIT__;
+        applyInventoryData(init);
+      } else {
+        loadInventoryData();
+      }
     });
   </script>
 

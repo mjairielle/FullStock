@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Create Account | FullStock</title>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="csrf-token" [..]>
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.tailwindcss.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="/static/css/brutalist.css?v=4f7503fb31">
+<script src="/static/js/common.js?v=1845199924" defer></script>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Minimal Single-Line Header -->
+  <header class="ib-topbar">
+    <a href="/login" class="ib-brand-wordmark">
+      <span class="ib-brand-mark" aria-hidden="true">
+        <span class="ib-brand-mark-dot"></span>
+      </span>
+      <span>FullStock</span>
+    </a>
+    <button type="button" id="regThemeToggle" data-theme-toggle class="ib-btn-secondary" style="padding: 5px 12px;">
+      <span class="theme-label">Light</span>
+    </button>
+  </header>
+
+  <!-- Asymmetric Architectural Slab -->
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-8">
+    <div class="max-w-5xl w-full ib-frame-monolith grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+
+      <!-- Left Architectural Monolith -->
+      <section class="lg:col-span-6 p-8 sm:p-10 flex flex-col justify-between gap-8 border-b-2 lg:border-b-0 lg:border-r-2"
+        style="background-color: var(--monolith-bg); color: var(--monolith-fg); border-color: var(--border-strong);">
+        <div>
+          <h1 class="ib-auth-title">
+            Create your operator account
+          </h1>
+          <p class="ib-body-copy mt-4 mb-0" style="color: var(--monolith-muted);">
+            Configure warehouse branches, track SKU velocity, and automate reorder thresholds from day one.
+          </p>
+        </div>
+
+        <!-- Minimalist EOQ Sawtooth Diagram -->
+        <div class="pt-6" style="border-top: 1px solid rgba(255, 255, 255, 0.16);">
+          <svg viewBox="0 0 420 150" class="w-full h-auto block" fill="none" aria-hidden="true">
+            <line x1="16" y1="22" x2="404" y2="22" stroke="#2D3130" stroke-width="1"/>
+            <line x1="16" y1="54" x2="404" y2="54" stroke="#2D3130" stroke-width="1"/>
+            <line x1="16" y1="86" x2="404" y2="86" stroke="#2D3130" stroke-width="1"/>
+            <line x1="16" y1="118" x2="404" y2="118" stroke="#5E6460" stroke-width="1.5"/>
+            <line x1="16" y1="22" x2="16" y2="132" stroke="#5E6460" stroke-width="1.5"/>
+
+            <!-- Signal Safety Orange Reorder Point Line -->
+            <line x1="16" y1="92" x2="404" y2="92" stroke="#FF5A26" stroke-width="2" stroke-dasharray="6 5"/>
+
+            <!-- Sawtooth Replenishment Cycle -->
+            <polyline points="16,28 136,118 136,28 264,118 264,28 392,118"
+              stroke="#F5F6F3" stroke-width="2.5" stroke-linejoin="miter"/>
+
+            <!-- Reorder Trigger Markers -->
+            <rect x="97" y="88" width="8" height="8" fill="#FF5A26"/>
+            <rect x="223" y="88" width="8" height="8" fill="#FF5A26"/>
+            <rect x="351" y="88" width="8" height="8" fill="#FF5A26"/>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Right Form Panel -->
+      <section class="lg:col-span-6 p-8 sm:p-10 flex flex-col justify-center" style="background-color: var(--bg-cell);">
+        
+
+        <form action="/register" method="POST" class="space-y-4">
+          <input type="hidden" name="csrf_token" [..]>
+
+          <div>
+            <label for="reg_name" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Full name</label>
+            <input id="reg_name" type="text" name="name" required autofocus class="ib-input" placeholder="e.g. Astrid Lindholm">
+          </div>
+
+          <div>
+            <label for="reg_email" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Work email</label>
+            <input id="reg_email" type="email" name="email" required class="ib-input" placeholder="name@company.com">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="reg_password" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Password</label>
+              <input id="reg_password" type="password" name="password" required minlength="8" class="ib-input" placeholder="Min. 8 characters">
+            </div>
+            <div>
+              <label for="reg_confirm" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Confirm password</label>
+              <input id="reg_confirm" type="password" name="confirm_password" required minlength="8" class="ib-input" placeholder="Repeat password">
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" class="ib-btn-primary w-full py-2.5">
+              Create account
+            </button>
+          </div>
+        </form>
+
+        <div class="flex items-center gap-3 my-6">
+          <div class="flex-1" style="height: 1px; background-color: var(--border-grid);"></div>
+          <span class="ib-mono" style="color: var(--fg-muted);">or continue with</span>
+          <div class="flex-1" style="height: 1px; background-color: var(--border-grid);"></div>
+        </div>
+
+        <a href="/login/google" class="ib-btn-secondary w-full py-2.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          <span>Sign up with Google</span>
+        </a>
+
+        <div class="mt-6 pt-5 text-center" style="border-top: 1px solid var(--border-grid);">
+          <p class="ib-mono m-0" style="color: var(--fg-muted);">
+            Already have an account?
+            <a href="/login" class="font-semibold no-underline hover:underline ml-1" style="color: var(--accent-primary);">Sign in</a>
+          </p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="w-full px-4 sm:px-8 py-3.5 flex items-center justify-between ib-mono"
+    style="background-color: var(--bg-cell); border-top: 2px solid var(--border-strong); color: var(--fg-muted);">
+    <span>FullStock Inventory Management</span>
+    <span>Multi-Store EOQ &amp; Replenishment</span>
+  </footer>
+
+</body>
+</html>

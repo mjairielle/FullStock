@@ -1,0 +1,15 @@
+[request]
+method = "GET"
+path = "/static/%C4%B1l%C4%B1k%20%C4%B1rmak/common.js"
+
+[response]
+status = 404
+
+[response.headers]
+cache-control = "no-store"
+content-security-policy = "default-src 'self'; script-src 'self' 'unsafe-inline' cdn.tailwindcss.com cdn.jsdelivr.net unpkg.com; style-src 'self' 'unsafe-inline' fonts.googleapis.com cdn.tailwindcss.com; font-src 'self' fonts.gstatic.com; img-src 'self' data:; connect-src 'self'"
+content-type = "text/html; charset=utf-8"
+permissions-policy = "browsing-topics=()"
+referrer-policy = "strict-origin-when-cross-origin"
+x-content-type-options = "nosniff"
+x-frame-options = "SAMEORIGIN"

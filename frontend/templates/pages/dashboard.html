@@ -246,8 +246,17 @@
       }
     }
 
+    {% if initial_data_json %}<script>window.__FULLSTOCK_INIT__ = {{ initial_data_json | safe }};</script>{% endif %}
     document.addEventListener('DOMContentLoaded', () => {
-      fetchAndRender();
+      const init = window.__FULLSTOCK_INIT__;
+      if (init && init.summary && init.alerts) {
+        delete window.__FULLSTOCK_INIT__;
+        renderCards(init.summary);
+        renderTable(init.alerts);
+        renderLowStockPanel(init.alerts);
+      } else {
+        fetchAndRender();
+      }
       document.getElementById('refreshBtn').addEventListener('click', onRefresh);
       setInterval(() => {
         if (!document.hidden) onRefresh();

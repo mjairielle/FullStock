@@ -472,7 +472,19 @@
       if (html5QrcodeScanner) { html5QrcodeScanner.clear(); html5QrcodeScanner = null; }
     });
 
-    document.addEventListener('DOMContentLoaded', fetchStocks);
+    {% if initial_data_json %}<script>window.__FULLSTOCK_INIT__ = {{ initial_data_json | safe }};</script>{% endif %}
+    document.addEventListener('DOMContentLoaded', () => {
+      const init = window.__FULLSTOCK_INIT__;
+      if (Array.isArray(init)) {
+        delete window.__FULLSTOCK_INIT__;
+        allStocks = init;
+        stockById = new Map(allStocks.map(s => [s.sku_id, s]));
+        updateStats();
+        applyFilters();
+      } else {
+        fetchStocks();
+      }
+    });
   </script>
 
 </body>
