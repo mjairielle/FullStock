@@ -60,23 +60,43 @@ function syncThemeLabel() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const navMap = {
-    '/dashboard': 'nav-dashboard',
-    '/': 'nav-dashboard',
-    '/stocks': 'nav-stocks',
-    '/analytics': 'nav-analytics',
-    '/audit': 'nav-audit',
-    '/add-item': 'nav-add-item'
-  };
-  const activeId = navMap[window.location.pathname];
-  if (activeId) {
-    const el = document.getElementById(activeId);
-    if (el) {
-      el.classList.add('nav-active');
-      el.setAttribute('aria-current', 'page');
-    }
+const _VALID_NAV_TABS = new Set(['dashboard', 'stocks', 'analytics', 'audit', 'add-item']);
+
+window.setActiveNavTab = function setActiveNavTab(tab) {
+  document.querySelectorAll('.ib-nav-link').forEach(el => {
+    el.classList.remove('nav-active');
+    el.removeAttribute('aria-current');
+  });
+  if (!tab) return;
+  const el = document.getElementById('nav-' + tab);
+  if (el) {
+    el.classList.add('nav-active');
+    el.setAttribute('aria-current', 'page');
   }
+};
+
+function _resolveNavTab() {
+  const hashTab = window.location.hash ? window.location.hash.slice(1) : '';
+  if (_VALID_NAV_TABS.has(hashTab)) return hashTab;
+  const initialTab = document.body && document.body.dataset ? document.body.dataset.initialTab : '';
+  if (_VALID_NAV_TABS.has(initialTab)) return initialTab;
+  const navMap = {
+    '/dashboard': 'dashboard',
+    '/': 'dashboard',
+    '/stocks': 'stocks',
+    '/analytics': 'analytics',
+    '/audit': 'audit',
+    '/add-item': 'add-item'
+  };
+  return navMap[window.location.pathname] || null;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  window.setActiveNavTab(_resolveNavTab());
+  window.addEventListener('hashchange', () => {
+    const hashTab = window.location.hash ? window.location.hash.slice(1) : '';
+    if (_VALID_NAV_TABS.has(hashTab)) window.setActiveNavTab(hashTab);
+  });
 
   syncThemeLabel();
 

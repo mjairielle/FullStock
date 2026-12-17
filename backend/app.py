@@ -572,33 +572,7 @@ def index():
     return redirect("/dashboard" if "user_id" in session else "/login")
 
 
-@app.route("/dashboard")
-@login_required
-def dashboard():
-    store_id = get_current_store_id()
-    if not store_id:
-        return "No store available."
-    if not has_any_record("alerts", {"store_id": store_id}):
-        run_all_alerts(store_id)
-    return render_template("pages/dashboard.html")
-
-
-@app.route("/stocks")
-@login_required
-def stocks_page():
-    return render_template("pages/stocks.html")
-
-
-@app.route("/add-item")
-@login_required
-def add_item_page():
-    return render_template("pages/add_item.html")
-
-
-@app.route("/audit")
-@login_required
-def audit_page():
-    store_id = get_current_store_id()
+def _get_audit_logs_for_store(store_id):
     logs = get_records("audit_log", "store_id", store_id)
     logs.sort(key=lambda l: (l.get("timestamp") or "", l.get("created_at") or ""))
     unique_uids = [uid for uid in dict.fromkeys(log.get("user_id") for log in logs) if uid]
@@ -609,7 +583,46 @@ def audit_page():
     for log in logs:
         uid = log.get("user_id")
         log["username"] = users_cache.get(uid, uid)
-    return render_template("pages/audit.html", logs=logs)
+    return logs
+
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    store_id = get_current_store_id()
+    if not store_id:
+        return "No store available."
+    if not has_any_record("alerts", {"store_id": store_id}):
+        run_all_alerts(store_id)
+    return render_template("pages/app.html", initial_tab="dashboard", logs=[])
+
+
+@app.route("/stocks")
+@login_required
+def stocks_page():
+    return render_template("pages/app.html", initial_tab="stocks", logs=[])
+
+
+@app.route("/add-item")
+@login_required
+def add_item_page():
+    return render_template("pages/app.html", initial_tab="add-item", logs=[])
+
+
+@app.route("/audit")
+@login_required
+def audit_page():
+    store_id = get_current_store_id()
+    logs = _get_audit_logs_for_store(store_id)
+    return render_template("pages/app.html", initial_tab="audit", logs=logs)
+
+
+@app.route("/api/audit")
+@login_required
+def api_audit():
+    store_id = get_current_store_id()
+    logs = _get_audit_logs_for_store(store_id)
+    return jsonify(list(reversed(logs)))
 
 
 # ── Core API Routes ──────────────────────────────────────────────
@@ -916,7 +929,7 @@ def api_sku_delete():
 @app.route("/analytics")
 @login_required
 def analytics_page():
-    return render_template("pages/analytics.html")
+    return render_template("pages/app.html", initial_tab="analytics", logs=[])
 
 
 def _sales_cutoff_iso(days):

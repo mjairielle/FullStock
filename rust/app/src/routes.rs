@@ -117,6 +117,7 @@ pub fn app_router(state: Arc<AppState>) -> Router {
         .route("/api/analytics/abc", get(api_abc_analysis))
         .route("/api/analytics/dead_stock", get(api_dead_stock))
         .route("/api/analytics/forecast", get(api_forecast))
+        .route("/api/audit", get(api_audit))
         .route("/static/{*path}", get(serve_static))
         .fallback(not_found_handler)
         .layer(middleware::from_fn_with_state(
@@ -1040,45 +1041,61 @@ async fn dashboard_page(State(state): State<Arc<AppState>>, headers: HeaderMap) 
     };
     render_page(
         &state,
-        "pages/dashboard.html",
+        "pages/app.html",
         &session,
         &stores_res,
-        context! { initial_data_json => init_json },
+        context! {
+            initial_tab => "dashboard",
+            initial_data_json => init_json,
+            logs => Vec::<crate::db::AuditLogView>::new(),
+        },
+        StatusCode::OK,
+        None,
+    )
+}
+
+async fn render_stocks_backed_tab(
+    state: &Arc<AppState>,
+    headers: &HeaderMap,
+    initial_tab: &str,
+) -> Response {
+    let mut session = load_session(state, headers);
+    if session.user_id.is_none() {
+        return redirect_302("/login", None, true);
+    }
+    let store_id = resolve_store_id(state, &mut session).await;
+    let (stores, init_json) = match store_id {
+        Some(sid) => {
+            let (stores, stocks_res) = tokio::join!(
+                get_user_stores(state, &session),
+                state.db.get_stocks_joined(&sid),
+            );
+            let j = stocks_res.ok().map(|rows| {
+                safe_inline_json(&json!({
+                    "stocks": rows.iter().map(stock_joined_to_json).collect::<Vec<_>>(),
+                }))
+            });
+            (stores, j)
+        }
+        None => (get_user_stores(state, &session).await, None),
+    };
+    render_page(
+        state,
+        "pages/app.html",
+        &session,
+        &stores,
+        context! {
+            initial_tab => initial_tab,
+            initial_data_json => init_json,
+            logs => Vec::<crate::db::AuditLogView>::new(),
+        },
         StatusCode::OK,
         None,
     )
 }
 
 async fn stocks_page(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
-    let mut session = load_session(&state, &headers);
-    if session.user_id.is_none() {
-        return redirect_302("/login", None, true);
-    }
-    let store_id = resolve_store_id(&state, &mut session).await;
-    let (stores, init_json) = match store_id {
-        Some(sid) => {
-            let (stores, stocks_res) = tokio::join!(
-                get_user_stores(&state, &session),
-                state.db.get_stocks_joined(&sid),
-            );
-            let j = stocks_res.ok().map(|rows| {
-                safe_inline_json(&Value::Array(
-                    rows.iter().map(stock_joined_to_json).collect(),
-                ))
-            });
-            (stores, j)
-        }
-        None => (get_user_stores(&state, &session).await, None),
-    };
-    render_page(
-        &state,
-        "pages/stocks.html",
-        &session,
-        &stores,
-        context! { initial_data_json => init_json },
-        StatusCode::OK,
-        None,
-    )
+    render_stocks_backed_tab(&state, &headers, "stocks").await
 }
 
 async fn add_item_page(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
@@ -1090,10 +1107,14 @@ async fn add_item_page(State(state): State<Arc<AppState>>, headers: HeaderMap) -
     let stores = get_user_stores(&state, &session).await;
     render_page(
         &state,
-        "pages/add_item.html",
+        "pages/app.html",
         &session,
         &stores,
-        context! {},
+        context! {
+            initial_tab => "add-item",
+            initial_data_json => Value::Null,
+            logs => Vec::<crate::db::AuditLogView>::new(),
+        },
         StatusCode::OK,
         None,
     )
@@ -1114,45 +1135,38 @@ async fn audit_page(State(state): State<Arc<AppState>>, headers: HeaderMap) -> R
     let logs = logs.unwrap_or_default();
     render_page(
         &state,
-        "pages/audit.html",
+        "pages/app.html",
         &session,
         &stores,
-        context! { logs => logs },
+        context! {
+            initial_tab => "audit",
+            initial_data_json => Value::Null,
+            logs => logs,
+        },
         StatusCode::OK,
         None,
     )
 }
 
 async fn analytics_page(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
+    render_stocks_backed_tab(&state, &headers, "analytics").await
+}
+
+async fn api_audit(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
     let mut session = load_session(&state, &headers);
     if session.user_id.is_none() {
         return redirect_302("/login", None, true);
     }
-    let store_id = resolve_store_id(&state, &mut session).await;
-    let (stores, init_json) = match store_id {
-        Some(sid) => {
-            let (stores, stocks_res) = tokio::join!(
-                get_user_stores(&state, &session),
-                state.db.get_stocks_joined(&sid),
-            );
-            let j = stocks_res.ok().map(|rows| {
-                safe_inline_json(&Value::Array(
-                    rows.iter().map(stock_joined_to_json).collect(),
-                ))
-            });
-            (stores, j)
-        }
-        None => (get_user_stores(&state, &session).await, None),
+    let Some(store_id) = resolve_store_id(&state, &mut session).await else {
+        return Json(json!([])).into_response();
     };
-    render_page(
-        &state,
-        "pages/analytics.html",
-        &session,
-        &stores,
-        context! { initial_data_json => init_json },
-        StatusCode::OK,
-        None,
-    )
+    match state.db.get_audit_logs_with_users(&store_id).await {
+        Ok(mut logs) => {
+            logs.reverse();
+            Json(logs).into_response()
+        }
+        Err(_) => err_json("Database error", StatusCode::INTERNAL_SERVER_ERROR),
+    }
 }
 
 fn stock_joined_to_json(r: &crate::db::StockJoinedRow) -> Value {

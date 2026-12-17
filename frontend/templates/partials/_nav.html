@@ -3,7 +3,7 @@
 
   <!-- Left: Geometric Brand Mark, Wordmark & Store Switcher -->
   <div class="flex items-center gap-4 min-w-0">
-    <a href="/dashboard" class="ib-brand-wordmark">
+    <a href="/dashboard#dashboard" class="ib-brand-wordmark">
       <span class="ib-brand-mark" aria-hidden="true">
         <span class="ib-brand-mark-dot"></span>
       </span>
@@ -30,11 +30,11 @@
   {% if session.get('user_id') %}
   <!-- Center: Flat Architectural Navigation Links -->
   <nav class="ib-topbar-nav" aria-label="Primary Navigation">
-    <a href="/dashboard" id="nav-dashboard" class="ib-nav-link">Overview</a>
-    <a href="/stocks" id="nav-stocks" class="ib-nav-link">Stock Registry</a>
-    <a href="/analytics" id="nav-analytics" class="ib-nav-link">Analytics &amp; EOQ</a>
-    <a href="/audit" id="nav-audit" class="ib-nav-link">Audit History</a>
-    <a href="/add-item" id="nav-add-item" class="ib-nav-link">Add / Restock</a>
+    <a href="/dashboard#dashboard" id="nav-dashboard" class="ib-nav-link">Overview</a>
+    <a href="/dashboard#stocks" id="nav-stocks" class="ib-nav-link">Stock Registry</a>
+    <a href="/dashboard#analytics" id="nav-analytics" class="ib-nav-link">Analytics &amp; EOQ</a>
+    <a href="/dashboard#audit" id="nav-audit" class="ib-nav-link">Audit History</a>
+    <a href="/dashboard#add-item" id="nav-add-item" class="ib-nav-link">Add / Restock</a>
   </nav>
 
   <!-- Right: Theme Toggle & Operator Session -->

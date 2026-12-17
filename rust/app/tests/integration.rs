@@ -420,9 +420,19 @@ async fn end_to_end_authenticated_workflow_and_idor_guard() {
         "/api/analytics/abc?period=30",
         "/api/analytics/dead_stock",
         "/api/analytics/forecast",
+        "/api/audit",
     ] {
-        let (st, _, _) = send(&app, Method::GET, path, Some(&reg_cookie), None, None, "").await;
+        let (st, _, body) = send(&app, Method::GET, path, Some(&reg_cookie), None, None, "").await;
         assert_eq!(st, StatusCode::OK, "failed on {path}");
+        if path == "/api/audit" {
+            let logs: Value = serde_json::from_str(&body).expect("audit json");
+            let arr = logs.as_array().expect("audit array");
+            assert!(arr.iter().any(|l| {
+                l["details"]
+                    .as_str()
+                    .is_some_and(|d| d.contains("Keyboard Pro") || d.contains(&sku_id))
+            }));
+        }
     }
 
     let (st, _, audit_html) = send(

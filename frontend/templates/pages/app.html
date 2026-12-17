@@ -1,0 +1,737 @@
+{% set active_tab = initial_tab or 'dashboard' %}
+{% set log_list = logs or [] %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>{% if active_tab == 'stocks' %}Stock Registry{% elif active_tab == 'analytics' %}Analytics &amp; EOQ{% elif active_tab == 'audit' %}Audit History{% elif active_tab == 'add-item' %}Add or Restock Item{% else %}Inventory Overview{% endif %} | FullStock</title>
+  {% include 'partials/_head.html' %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+</head>
+<body class="ib-app-shell" data-initial-tab="{{ active_tab }}">
+
+  {% include 'partials/_nav.html' %}
+
+  <!-- VIEW 1: OVERVIEW (DASHBOARD) -->
+  <div id="view-dashboard" class="flex-1 flex flex-col min-w-0{% if active_tab != 'dashboard' %} hidden{% endif %}">
+
+    <header class="ib-page-header">
+      <div class="ib-page-header-inner">
+        <div>
+          <h1 class="ib-macro-title">Inventory Overview</h1>
+          <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Stock coverage, reorder thresholds, and replenishment priorities</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="ib-mono hidden sm:inline" style="color: var(--fg-muted);">
+            Updated <output id="lastRefreshed" style="color: var(--fg-secondary);">Just now</output>
+          </span>
+          <button id="refreshBtn" type="button" class="ib-btn-primary">
+            <svg id="refreshIcon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span>Sync inventory</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 sm:px-8 py-6 space-y-6 max-w-[1440px] w-full mx-auto">
+
+      <!-- 4-Column Hairline KPI Strip -->
+      <section class="ib-hairline-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" aria-label="Inventory summary">
+        <div class="ib-hairline-cell p-5 flex flex-col justify-between">
+          <h2 class="ib-kpi-label">Active SKUs</h2>
+          <output class="ib-kpi-number block mt-2.5" id="kpi-total-skus">0</output>
+          <p class="ib-mono mt-2 mb-0" style="color: var(--fg-muted);">Tracked in store</p>
+        </div>
+
+        <div class="ib-hairline-cell ib-kpi-accent-critical p-5 flex flex-col justify-between">
+          <h2 class="ib-kpi-label">Immediate Reorder</h2>
+          <output class="ib-kpi-number block mt-2.5" id="kpi-critical" style="color: var(--accent-hazard);">0</output>
+          <p class="ib-mono mt-2 mb-0" style="color: var(--fg-muted);">Below reorder point</p>
+        </div>
+
+        <div class="ib-hairline-cell ib-kpi-accent-warn p-5 flex flex-col justify-between">
+          <h2 class="ib-kpi-label">Safety Watch</h2>
+          <output class="ib-kpi-number block mt-2.5" id="kpi-warning" style="color: var(--accent-warn);">0</output>
+          <p class="ib-mono mt-2 mb-0" style="color: var(--fg-muted);">Approaching threshold</p>
+        </div>
+
+        <div class="ib-hairline-cell p-5 flex flex-col justify-between">
+          <h2 class="ib-kpi-label">Stock Valuation</h2>
+          <output class="ib-kpi-number block mt-2.5" id="kpi-stock-value">$0.00</output>
+          <p class="ib-mono mt-2 mb-0" style="color: var(--fg-muted);">On-hand at unit cost</p>
+        </div>
+      </section>
+
+      <!-- Operational Split Grid: Stock Alerts Table (8 cols) + Low Stock Queue (4 cols) -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+        <!-- Alerts Table (8/12) -->
+        <div class="xl:col-span-8 ib-frame flex flex-col overflow-hidden">
+          <div class="ib-panel-header">
+            <h2 class="ib-section-title">Replenishment Priorities</h2>
+            <a href="#stocks" class="ib-btn-secondary">Open stock registry</a>
+          </div>
+
+          <div class="overflow-x-auto flex-1">
+            <table class="ib-table">
+              <thead>
+                <tr>
+                  <th class="text-left">Item &amp; SKU</th>
+                  <th class="text-right">On Hand</th>
+                  <th class="text-right">ROP</th>
+                  <th class="text-right">Coverage</th>
+                  <th class="text-right">14d Trend</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="alertsBody">
+                <tr>
+                  <td colspan="7" class="py-10 text-center ib-body-copy" style="color: var(--fg-muted);">Loading replenishment priorities...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Low Stock Queue Side Panel (4/12) -->
+        <div class="xl:col-span-4 ib-frame flex flex-col overflow-hidden">
+          <div class="ib-panel-header">
+            <h2 class="ib-section-title">Low Stock Queue</h2>
+            <span id="critical-badge" class="ib-mono font-semibold" style="color: var(--accent-hazard);">0 critical</span>
+          </div>
+
+          <div id="lowStockPanel" class="flex-1 overflow-y-auto" style="max-height: 440px;">
+            <div class="px-5 py-10 text-center ib-body-copy" style="color: var(--fg-muted);">Checking stock thresholds...</div>
+          </div>
+
+          <div class="p-4" style="background-color: var(--bg-panel); border-top: 2px solid var(--border-strong);">
+            <a href="#add-item" class="ib-btn-primary w-full py-2.5">
+              Add or restock item
+            </a>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- VIEW 2: STOCK REGISTRY -->
+  <div id="view-stocks" class="flex-1 flex flex-col min-w-0{% if active_tab != 'stocks' %} hidden{% endif %}">
+
+    <header class="ib-page-header">
+      <div class="ib-page-header-inner">
+        <div>
+          <h1 class="ib-macro-title">Stock Registry</h1>
+          <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Complete SKU catalog, barcode lookup, and inventory transactions</p>
+        </div>
+        <div>
+          <a href="#add-item" class="ib-btn-primary">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Add or restock item</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Barcode Scanner Module -->
+    <div id="scanner-container" class="hidden mx-4 sm:mx-8 mt-5 ib-frame p-4 max-w-md">
+      <div class="flex items-center justify-between pb-2.5 mb-3" style="border-bottom: 1px solid var(--border-grid);">
+        <h2 class="ib-section-title">Optical Barcode Scanner</h2>
+        <button id="closeScanBtn" type="button" class="ib-btn-secondary" style="padding: 4px 10px;">Close</button>
+      </div>
+      <div id="reader" style="width:100%;"></div>
+    </div>
+
+    <main class="flex-1 px-4 sm:px-8 py-6 flex flex-col gap-4 max-w-[1440px] w-full mx-auto">
+
+      <!-- Filter / Sort / Search Toolbar -->
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-2.5 flex-wrap">
+
+          <!-- Search Input -->
+          <div class="relative flex items-center">
+            <svg class="w-4 h-4 absolute left-3 pointer-events-none" style="color: var(--fg-muted);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input type="text" id="searchInput" aria-label="Search product, SKU, or category"
+              placeholder="Search product, SKU, or category..."
+              class="ib-input" style="width: 260px; padding-left: 34px;">
+          </div>
+
+          <!-- Status Filter -->
+          <select id="filterStatus" aria-label="Filter by status" class="ib-input cursor-pointer" style="width: auto; min-width: 150px;">
+            <option value="">All statuses</option>
+            <option value="critical">Critical</option>
+            <option value="warning">Low stock</option>
+            <option value="info">Notice</option>
+            <option value="ok">Healthy</option>
+          </select>
+
+          <!-- Sort Selector -->
+          <select id="sortBy" aria-label="Sort items" class="ib-input cursor-pointer" style="width: auto; min-width: 175px;">
+            <option value="severity">Sort: Priority</option>
+            <option value="name">Sort: Name (A to Z)</option>
+            <option value="qty_asc">Sort: Quantity (Low to High)</option>
+            <option value="qty_desc">Sort: Quantity (High to Low)</option>
+            <option value="cost_desc">Sort: Unit Cost (High to Low)</option>
+          </select>
+
+          <button id="scanBtn" type="button" class="ib-btn-secondary">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9V5h6M3 15v4h6m6-14h6v4m0 6v4h-6M8 12h.01M12 12h4"/>
+            </svg>
+            <span>Scan barcode</span>
+          </button>
+
+        </div>
+
+        <output id="rowCount" class="ib-mono" style="color: var(--fg-muted);">Showing 0 items</output>
+      </div>
+
+      <!-- Master SKU Registry Table -->
+      <div class="ib-frame overflow-hidden flex flex-col">
+        <div class="overflow-x-auto">
+          <table class="ib-table">
+            <thead>
+              <tr>
+                <th class="text-left">Product &amp; SKU</th>
+                <th class="text-left">Category</th>
+                <th class="text-right">Unit Cost</th>
+                <th class="text-right">On Hand</th>
+                <th class="text-right">ROP</th>
+                <th class="text-right">Coverage</th>
+                <th class="text-right">14d Trend</th>
+                <th class="text-center">Status</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="stocksBody">
+              <tr><td colspan="9" class="py-10 text-center ib-body-copy" style="color: var(--fg-muted);">Loading stock registry...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Bottom Summary Bar -->
+        <div class="px-5 py-3 flex items-center justify-between gap-6 flex-wrap ib-mono"
+          style="background-color: var(--bg-panel); border-top: 2px solid var(--border-strong);">
+          <div class="flex items-center gap-6 flex-wrap">
+            <div class="flex items-center gap-2">
+              <span style="color: var(--fg-muted);">Total valuation:</span>
+              <output id="stat-valuation" class="ib-data-num font-semibold" style="color: var(--fg-ink);">$0.00</output>
+            </div>
+            <div class="flex items-center gap-2">
+              <span style="color: var(--fg-muted);">Low stock items:</span>
+              <output id="stat-low" class="ib-data-num font-semibold" style="color: var(--accent-hazard);">0</output>
+            </div>
+            <div class="flex items-center gap-2">
+              <span style="color: var(--fg-muted);">Total SKUs:</span>
+              <output id="stat-total" class="ib-data-num font-semibold" style="color: var(--fg-ink);">0</output>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Edit SKU Modal -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+      <div class="absolute inset-0" style="background-color: rgba(12, 13, 13, 0.65);" onclick="closeEditModal()"></div>
+      <div role="dialog" aria-modal="true" aria-labelledby="modal-title"
+           class="relative ib-frame ib-frame-monolith w-full max-w-md overflow-hidden">
+        <div class="ib-panel-header">
+          <h3 class="ib-section-title" id="modal-title">Edit Item Details</h3>
+          <button onclick="closeEditModal()" type="button" class="ib-btn-secondary" style="padding: 4px 9px;" aria-label="Close modal">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="p-5 space-y-4">
+          <input type="hidden" id="edit_sku_id">
+          <div>
+            <label for="edit_product_name" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Product name</label>
+            <input type="text" id="edit_product_name" class="ib-input">
+          </div>
+          <div>
+            <label for="edit_category" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Category</label>
+            <input type="text" id="edit_category" class="ib-input">
+          </div>
+          <div class="grid grid-cols-2 gap-3.5">
+            <div>
+              <label for="edit_unit_cost" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Unit cost ($)</label>
+              <input type="number" step="0.01" min="0" id="edit_unit_cost" class="ib-input ib-data-num">
+            </div>
+            <div>
+              <label for="edit_qty" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Quantity on hand</label>
+              <input type="number" min="0" id="edit_qty" class="ib-input ib-data-num">
+            </div>
+          </div>
+          <div id="edit-error" class="hidden p-3 ib-mono ib-alert-error" role="alert"></div>
+        </div>
+        <div class="px-5 py-3.5 flex gap-2.5 justify-end" style="background-color: var(--bg-panel); border-top: 2px solid var(--border-strong);">
+          <button onclick="closeEditModal()" type="button" class="ib-btn-secondary">Cancel</button>
+          <button onclick="submitEdit()" type="button" class="ib-btn-primary">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: ANALYTICS & EOQ -->
+  <div id="view-analytics" class="flex-1 flex flex-col min-w-0{% if active_tab != 'analytics' %} hidden{% endif %}">
+
+    <header class="ib-page-header">
+      <div class="ib-page-header-inner">
+        <div>
+          <h1 class="ib-macro-title">Replenishment &amp; Demand Intelligence</h1>
+          <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Deterministic sawtooth replenishment cycles, demand forecasts, and Pareto revenue analysis</p>
+        </div>
+
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="ib-tab-group" role="group" aria-label="Analytics view">
+            <button onclick="switchAnalyticsTab('inventory')" id="tab-btn-inventory" type="button" aria-pressed="true" class="ib-tab-btn active">
+              Replenishment Cycle Model
+            </button>
+            <button onclick="switchAnalyticsTab('overview')" id="tab-btn-overview" type="button" aria-pressed="false" class="ib-tab-btn">
+              Sales &amp; Revenue Tiers
+            </button>
+          </div>
+
+          <div id="header-controls" class="hidden flex items-center gap-2.5 flex-wrap">
+            <div class="ib-tab-group" role="group" aria-label="Sales window">
+              <button data-period="7" onclick="setPeriod(7)" type="button" aria-pressed="false" class="period-btn ib-tab-btn">7d</button>
+              <button data-period="30" onclick="setPeriod(30)" type="button" aria-pressed="true" class="period-btn ib-tab-btn active">30d</button>
+              <button data-period="90" onclick="setPeriod(90)" type="button" aria-pressed="false" class="period-btn ib-tab-btn">90d</button>
+            </div>
+            <button onclick="exportReport()" type="button" class="ib-btn-primary">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 15v4H3v-4m4-5l5 5 5-5m-5 5V3"/>
+              </svg>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 sm:px-8 py-6 max-w-[1440px] w-full mx-auto">
+
+      <!-- TAB 2: Overview (Sales & Demand Prediction) -->
+      <div id="tab-overview" class="hidden space-y-6">
+
+        <!-- Row 1: Sales Volume Bar Chart (8/12) + Stock-Out Risk Card (4/12) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+          <div class="xl:col-span-8 ib-frame flex flex-col">
+            <div class="ib-panel-header">
+              <div>
+                <h2 class="ib-section-title">Daily Dispatch Velocity</h2>
+                <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">Units sold per day across active window</p>
+              </div>
+              <span class="ib-mono" style="color: var(--fg-secondary);">Units dispatched</span>
+            </div>
+            <div class="p-5 flex-1">
+              <div class="relative h-60">
+                <canvas id="salesChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="xl:col-span-4 ib-frame flex flex-col justify-between">
+            <div class="ib-panel-header">
+              <div>
+                <h2 class="ib-section-title">Immediate Stock-Out Exposure</h2>
+                <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">Items below reorder point</p>
+              </div>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-center">
+              <output id="risk-count" class="ib-kpi-number block" style="font-size: 2.5rem; color: var(--accent-hazard);">0</output>
+              <p class="ib-body-copy mt-2 mb-0" style="color: var(--fg-muted);">Catalog SKUs requiring an immediate replenishment order</p>
+            </div>
+            <div class="p-4" style="background-color: var(--bg-panel); border-top: 2px solid var(--border-strong);">
+              <a href="#dashboard" class="ib-btn-hazard w-full py-2">
+                Review critical alerts
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Row 2: 14-Day Demand Trajectory Forecast -->
+        <div class="ib-frame overflow-hidden">
+          <div class="ib-panel-header">
+            <div>
+              <h2 class="ib-section-title">Projected Demand Velocity</h2>
+              <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">Fourteen-day consumption projection based on recent movement</p>
+            </div>
+          </div>
+          <div class="overflow-auto max-h-60">
+            <ul id="forecastList" class="m-0 p-0 list-none">
+              <li class="px-5 py-6 text-center ib-body-copy" style="color: var(--fg-muted);">Calculating demand forecast...</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Row 3: ABC Classification + Non-Moving Capital -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <div class="ib-frame overflow-hidden flex flex-col">
+            <div class="ib-panel-header">
+              <div>
+                <h2 class="ib-section-title">Revenue Contribution Tiers</h2>
+                <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">Pareto classification by revenue share</p>
+              </div>
+              <span id="abc-period-tag" class="ib-mono" style="color: var(--fg-muted);">30d revenue</span>
+            </div>
+            <div class="overflow-auto max-h-64 flex-1">
+              <table class="ib-table">
+                <thead>
+                  <tr>
+                    <th class="text-left">Product</th>
+                    <th id="abc-rev-col" class="text-right">Revenue (30d)</th>
+                    <th class="text-center">Class</th>
+                  </tr>
+                </thead>
+                <tbody id="abcBody">
+                  <tr><td colspan="3" class="py-8 text-center ib-body-copy" style="color: var(--fg-muted);">Loading revenue classification...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="ib-frame overflow-hidden flex flex-col">
+            <div class="ib-panel-header">
+              <div>
+                <h2 class="ib-section-title">Inactive Capital Lockup</h2>
+                <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">Items with zero movement over the past 30 days</p>
+              </div>
+            </div>
+            <div class="overflow-auto max-h-64 flex-1">
+              <table class="ib-table">
+                <thead>
+                  <tr>
+                    <th class="text-left">Product</th>
+                    <th class="text-center">On Hand</th>
+                    <th class="text-right">Capital Tied</th>
+                  </tr>
+                </thead>
+                <tbody id="deadBody">
+                  <tr><td colspan="3" class="py-8 text-center ib-body-copy" style="color: var(--fg-muted);">Checking for non-moving stock...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- TAB 1: Inventory Control (EOQ & ROP Sawtooth Model) -->
+      <div id="tab-inventory" class="space-y-6">
+        <div class="ib-frame overflow-hidden">
+          <div class="ib-panel-header flex-wrap">
+            <div>
+              <h2 class="ib-section-title">Optimal Order Batch &amp; Reorder Horizon</h2>
+              <p class="ib-mono m-0 mt-0.5" style="color: var(--fg-muted);">Three-cycle deterministic inventory depletion projection with lead-time trigger</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <label for="sku-select" class="ib-mono" style="color: var(--fg-muted);">Item:</label>
+              <select id="sku-select" onchange="renderInventoryControl()" class="ib-input cursor-pointer" style="width: auto; min-width: 240px;">
+                <option value="">Loading items...</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 2-Column Readout for ROP & EOQ via hairline grid -->
+          <div class="ib-hairline-grid grid-cols-1 md:grid-cols-2" style="border-left: none; border-right: none; border-top: none; box-shadow: none;">
+            <div class="ib-hairline-cell p-6">
+              <h3 class="ib-kpi-label">Reorder Point Threshold</h3>
+              <output id="inv-rop" class="ib-kpi-number block mt-2" style="color: var(--accent-hazard);">0 units</output>
+              <p class="ib-body-copy mt-2 mb-0" style="color: var(--fg-muted);">Place a replenishment order when available stock reaches this threshold</p>
+            </div>
+
+            <div class="ib-hairline-cell p-6">
+              <h3 class="ib-kpi-label">Optimal Order Batch</h3>
+              <output id="inv-eoq" class="ib-kpi-number block mt-2" style="color: var(--fg-ink);">0 units</output>
+              <p class="ib-body-copy mt-2 mb-0" style="color: var(--fg-muted);">Cost-minimizing order quantity balancing setup and annual holding costs</p>
+            </div>
+          </div>
+
+          <!-- Sawtooth Chart Canvas -->
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+              <h3 class="ib-section-title">Three-Cycle Replenishment Trajectory</h3>
+              <div class="flex items-center gap-5 ib-mono" style="color: var(--fg-muted);">
+                <span class="inline-flex items-center gap-2">
+                  <span style="display: inline-block; width: 14px; height: 2px; background-color: var(--fg-ink);" aria-hidden="true"></span>
+                  <span>Inventory level (Q)</span>
+                </span>
+                <span class="inline-flex items-center gap-2">
+                  <span style="display: inline-block; width: 14px; height: 0; border-top: 2px dashed var(--accent-hazard);" aria-hidden="true"></span>
+                  <span>Reorder point (ROP)</span>
+                </span>
+              </div>
+            </div>
+            <div class="relative h-80 w-full">
+              <canvas id="sawtoothChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- VIEW 4: AUDIT HISTORY -->
+  <div id="view-audit" class="flex-1 flex flex-col min-w-0{% if active_tab != 'audit' %} hidden{% endif %}">
+
+    <header class="ib-page-header">
+      <div class="ib-page-header-inner">
+        <div>
+          <h1 class="ib-macro-title">Audit History</h1>
+          <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Chronological ledger of operator sign-ins, stock movements, and catalog updates</p>
+        </div>
+        <span id="log-count" class="ib-mono font-semibold" style="color: var(--fg-secondary);">{{ log_list|length }} recorded events</span>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 sm:px-8 py-6 flex flex-col gap-4 max-w-[1440px] w-full mx-auto">
+
+      <!-- Action Filter Toolbar + Search Query -->
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+
+        <div class="ib-tab-group overflow-x-auto max-w-full" role="group" aria-label="Filter by event type">
+          <button data-filter="ALL" onclick="setAuditFilter('ALL')" type="button" aria-pressed="true" class="filter-tab ib-tab-btn active">All events</button>
+          <button data-filter="LOGIN" onclick="setAuditFilter('LOGIN')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Sign in</button>
+          <button data-filter="LOGOUT" onclick="setAuditFilter('LOGOUT')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Sign out</button>
+          <button data-filter="CREATE" onclick="setAuditFilter('CREATE')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Created</button>
+          <button data-filter="UPDATE" onclick="setAuditFilter('UPDATE')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Updated</button>
+          <button data-filter="RESTOCK" onclick="setAuditFilter('RESTOCK')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Restocked</button>
+          <button data-filter="SALE" onclick="setAuditFilter('SALE')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Sales</button>
+          <button data-filter="DELETE" onclick="setAuditFilter('DELETE')" type="button" aria-pressed="false" class="filter-tab ib-tab-btn">Deleted</button>
+        </div>
+
+        <div class="relative flex items-center ml-auto">
+          <svg class="w-4 h-4 absolute left-3 pointer-events-none" style="color: var(--fg-muted);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input type="text" id="auditSearch" aria-label="Filter by operator or details"
+            placeholder="Filter by operator or details..."
+            class="ib-input" style="width: 240px; padding-left: 34px;">
+        </div>
+      </div>
+
+      <!-- Ledger Table -->
+      <div class="ib-frame overflow-hidden flex flex-col">
+        <div class="overflow-x-auto">
+          <table class="ib-table">
+            <thead>
+              <tr>
+                <th class="text-left">Timestamp (UTC)</th>
+                <th class="text-left">Operator</th>
+                <th class="text-left">Event</th>
+                <th class="text-left">Activity Details</th>
+              </tr>
+            </thead>
+            <tbody id="auditBody">
+              {% for log in log_list|reverse %}
+              <tr class="audit-row"
+                  data-action="{{ log.action }}"
+                  data-user="{{ log.username or log.user_id }}"
+                  data-details="{{ log.details }}">
+                <td class="whitespace-nowrap ib-code" style="color: var(--fg-muted);">{{ log.timestamp }}</td>
+                <td class="whitespace-nowrap font-semibold" style="color: var(--fg-ink);">
+                  {{ log.username or log.user_id }}
+                </td>
+                <td class="whitespace-nowrap">
+                  {% set action = log.action %}
+                  {% if action == 'LOGIN' %}
+                    <span class="ib-tag-neutral">Sign in</span>
+                  {% elif action == 'LOGOUT' %}
+                    <span class="ib-tag-neutral">Sign out</span>
+                  {% elif action == 'CREATE' %}
+                    <span class="ib-tag-neutral">Created</span>
+                  {% elif action == 'UPDATE' %}
+                    <span class="ib-tag-neutral">Updated</span>
+                  {% elif action == 'RESTOCK' %}
+                    <span class="ib-badge-ok">Restocked</span>
+                  {% elif action == 'SALE' %}
+                    <span class="ib-tag-neutral">Sale</span>
+                  {% elif action == 'DELETE' %}
+                    <span class="ib-badge-critical">Deleted</span>
+                  {% else %}
+                    <span class="ib-tag-neutral">{{ log.action }}</span>
+                  {% endif %}
+                </td>
+                <td class="ib-body-copy" style="color: var(--fg-secondary);">{{ log.details }}</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="4" class="py-10 text-center ib-body-copy" style="color: var(--fg-muted);">No audit events have been recorded yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="px-5 py-3 flex items-center justify-between flex-wrap gap-3 ib-mono"
+          style="background-color: var(--bg-panel); border-top: 2px solid var(--border-strong);">
+          <output id="paginationInfo" style="color: var(--fg-muted);">Showing 0 entries</output>
+          <div class="flex items-center gap-2">
+            <button onclick="prevAuditPage()" id="prevBtn" type="button" class="ib-btn-secondary" style="padding: 5px 11px;" disabled>Previous</button>
+            <span id="pageIndicator" class="font-semibold px-3 py-1" style="color: var(--fg-ink);">Page 1</span>
+            <button onclick="nextAuditPage()" id="nextBtn" type="button" class="ib-btn-secondary" style="padding: 5px 11px;">Next</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- VIEW 5: ADD OR RESTOCK ITEM -->
+  <div id="view-add-item" class="flex-1 flex flex-col min-w-0{% if active_tab != 'add-item' %} hidden{% endif %}">
+
+    <header class="ib-page-header">
+      <div class="ib-page-header-inner">
+        <div>
+          <h1 class="ib-macro-title">Add or Restock Item</h1>
+          <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Register new catalog SKUs with EOQ parameters or record incoming stock</p>
+        </div>
+        <div class="ib-tab-group" role="group" aria-label="Operation mode">
+          <button onclick="switchAddItemTab('new')" id="tab-new" type="button" aria-pressed="true" class="ib-tab-btn active">
+            Create new item
+          </button>
+          <button onclick="switchAddItemTab('restock')" id="tab-restock" type="button" aria-pressed="false" class="ib-tab-btn">
+            Restock existing item
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 sm:px-8 py-6 max-w-[1440px] w-full mx-auto">
+      <div class="max-w-2xl mx-auto">
+
+        <div class="ib-frame overflow-hidden">
+
+          <!-- NEW SKU PANEL -->
+          <div id="panel-new" class="p-6 sm:p-7">
+            <div class="mb-5 pb-4" style="border-bottom: 2px solid var(--border-strong);">
+              <h2 class="ib-section-title">New Catalog Item</h2>
+              <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Specify unit cost, ordering cost, holding cost, and lead time to calibrate automatic EOQ and Reorder Point thresholds.</p>
+            </div>
+
+            <div id="new-alert" class="hidden mb-5" role="alert"></div>
+
+            <div class="space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="new_name" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Product name</label>
+                  <input type="text" id="new_name" required class="ib-input" placeholder="e.g. Ergonomic Mechanical Keyboard">
+                </div>
+                <div>
+                  <label for="new_cat" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Category</label>
+                  <input type="text" id="new_cat" required class="ib-input" placeholder="e.g. Peripherals">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="new_unit" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Unit cost ($)</label>
+                  <input type="number" step="0.01" min="0" id="new_unit" required class="ib-input ib-data-num" placeholder="0.00">
+                </div>
+                <div>
+                  <label for="new_order" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Order setup cost ($)</label>
+                  <input type="number" step="0.01" min="0" id="new_order" required class="ib-input ib-data-num" placeholder="0.00">
+                </div>
+                <div>
+                  <label for="new_hold" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Annual holding cost ($)</label>
+                  <input type="number" step="0.01" min="0" id="new_hold" required class="ib-input ib-data-num" placeholder="0.00">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="new_lead" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Supplier lead time (days)</label>
+                  <input type="number" min="1" id="new_lead" required class="ib-input ib-data-num" placeholder="7">
+                </div>
+                <div>
+                  <label for="new_qty" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Initial quantity on hand</label>
+                  <input type="number" min="0" id="new_qty" required class="ib-input ib-data-num" placeholder="0">
+                </div>
+              </div>
+
+              <div class="pt-4 flex justify-end" style="border-top: 1px solid var(--border-grid);">
+                <button onclick="submitNewSku()" type="button" class="ib-btn-primary px-6 py-2.5">
+                  Create item in registry
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RESTOCK PANEL -->
+          <div id="panel-restock" class="p-6 sm:p-7 hidden">
+            <div class="mb-5 pb-4" style="border-bottom: 2px solid var(--border-strong);">
+              <h2 class="ib-section-title">Restock Existing Item</h2>
+              <p class="ib-body-copy m-0 mt-1" style="color: var(--fg-muted);">Select an item from the catalog or scan its barcode to log incoming inventory units.</p>
+            </div>
+
+            <div id="restock-alert" class="hidden mb-5" role="alert"></div>
+
+            <!-- Barcode Scanner -->
+            <div id="scanner-container-restock" class="hidden mb-5 p-4" style="background-color: var(--bg-panel); border: 1px solid var(--border-grid);">
+              <div class="flex items-center justify-between pb-2.5 mb-3" style="border-bottom: 1px solid var(--border-grid);">
+                <span class="ib-mono font-semibold">Optical Barcode Scanner</span>
+                <button type="button" id="closeScanBtnRestock" class="ib-btn-secondary" style="padding: 3px 9px;">Close</button>
+              </div>
+              <div id="reader-restock" style="width:100%;"></div>
+            </div>
+
+            <div class="space-y-5">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="restock_sku" class="block ib-mono" style="color: var(--fg-secondary);">Select item</label>
+                  <button type="button" id="scanBtnRestock" class="ib-btn-secondary" style="padding: 4px 10px;">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9V5h6M3 15v4h6m6-14h6v4m0 6v4h-6"/>
+                    </svg>
+                    <span>Scan barcode</span>
+                  </button>
+                </div>
+                <select id="restock_sku" required class="ib-input cursor-pointer">
+                  <option value="">Select an item...</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="restock_current" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Current quantity on hand</label>
+                  <input type="text" id="restock_current" disabled class="ib-input ib-data-num font-semibold" placeholder="0">
+                </div>
+                <div>
+                  <label for="restock_qty" class="block ib-mono mb-1.5" style="color: var(--fg-secondary);">Quantity to add</label>
+                  <input type="number" id="restock_qty" required min="1" class="ib-input ib-data-num" placeholder="0">
+                </div>
+              </div>
+
+              <div class="pt-4 flex justify-end" style="border-top: 1px solid var(--border-grid);">
+                <button onclick="submitRestock()" type="button" class="ib-btn-primary px-6 py-2.5">
+                  Confirm restock
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  {% if initial_data_json %}<script>window.__FULLSTOCK_INIT__ = {{ initial_data_json | safe }};</script>{% endif %}
+  <script src="{{ static_asset('js/app.js') }}" defer></script>
+</body>
+</html>

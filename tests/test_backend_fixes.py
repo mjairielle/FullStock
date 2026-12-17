@@ -277,16 +277,15 @@ class TestSupabaseMigrationAndFrontendOptimizations(unittest.TestCase):
 
     def test_frontend_templates_defer_or_lazy_load_heavy_scripts(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        for page in ("stocks.html", "add_item.html"):
-            with open(os.path.join(root, "frontend", "templates", "pages", page), encoding="utf-8") as fh:
-                html = fh.read()
-            self.assertNotIn('<script src="https://unpkg.com/html5-qrcode"></script>', html)
-            self.assertIn("loadHtml5Qrcode()", html)
+        with open(os.path.join(root, "frontend", "templates", "pages", "app.html"), encoding="utf-8") as fh:
+            app_html = fh.read()
+        self.assertNotIn('<script src="https://unpkg.com/html5-qrcode"></script>', app_html)
+        self.assertIn('<script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>', app_html)
 
-        with open(os.path.join(root, "frontend", "templates", "pages", "analytics.html"), encoding="utf-8") as fh:
-            analytics_html = fh.read()
-        self.assertIn('<script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>', analytics_html)
-        self.assertIn("overviewLoaded", analytics_html)
+        with open(os.path.join(root, "frontend", "static", "js", "app.js"), encoding="utf-8") as fh:
+            app_js = fh.read()
+        self.assertIn("loadHtml5Qrcode()", app_js)
+        self.assertIn("analyticsOverview", app_js)
 
 
 class TestRefactorRegressions(unittest.TestCase):
